@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>アオイと巻物のダンジョン</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Kaisei+Decol:wght@500;700&family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#151a14;color:#fff;font-family:'M PLUS Rounded 1c',sans-serif;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#app{position:relative;max-width:480px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;background:radial-gradient(ellipse at top,#26301f,#10140e 70%)}
+.win{background:rgba(8,8,8,.82);border:2px solid #f4f4f4;border-radius:8px;box-shadow:0 0 0 2px #000,inset 0 0 0 1px #000}
+.dot{font-family:'DotGothic16',sans-serif}
+.ol{text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 2px 2px #000}
+#top{position:relative;flex:0 0 auto;margin:6px 6px 0;align-self:center;border-radius:6px;overflow:hidden;background:#1b1a14;box-shadow:0 0 0 2px #000,0 0 0 4px #e8e8e8;touch-action:none}
+#cv{display:block}
+#hud{position:absolute;left:0;right:0;top:0;padding:5px 8px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;font-family:'DotGothic16',sans-serif;font-size:15px;line-height:1.25}
+#hud .l b{color:#ffe14d;font-weight:400}
+.hpbar{width:96px;height:6px;background:#400;border:1px solid #000;margin-top:2px}.hpbar i{display:block;height:100%;background:linear-gradient(#7cff6b,#2fbf2f)}
+.sc{display:inline-flex;gap:2px}
+.sc span{width:20px;height:20px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;background:rgba(0,0,0,.6);color:#777;border:1px solid #555}
+.sc span.on{background:#f5dc8c;color:#7a3b12;border-color:#fff;font-weight:700;box-shadow:0 0 6px #ffd23f}
+#msg{display:flex;gap:8px;align-items:center;min-height:62px;padding:6px 10px;margin:8px 8px 6px}
+#face{flex:0 0 42px;width:42px;height:42px;border-radius:6px;background:#3a4a35;border:1px solid #aaa}
+#mbox{flex:1;font-size:13px;line-height:1.5;font-family:'Kaisei Decol',serif}
+#sys{color:#d8d8d8}
+#com{color:#fff;font-weight:700}
+#com:not(:empty)::before{content:"アオイ「";color:#ffe14d}#com:not(:empty)::after{content:"」";color:#ffe14d}
+#bottom{position:relative;flex:1;min-height:0;margin:0 8px 8px;touch-action:none;overflow:hidden}
+#mm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+#hint{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;color:rgba(255,255,255,.75);font-family:'Kaisei Decol',serif;font-size:17px;text-align:center;transition:opacity .6s}
+#hint .arrows{font-size:26px;letter-spacing:4px;color:#ffe14d}
+.minibtns{position:absolute;right:6px;bottom:6px;display:flex;gap:6px}
+.minibtns button{background:rgba(0,0,0,.75);color:#fff;border:1px solid #ddd;border-radius:6px;font-family:'Kaisei Decol',serif;font-size:13px;padding:7px 10px}
+.mmlabel{position:absolute;left:8px;top:6px;font-size:12px;color:#aaa;pointer-events:none;font-family:'DotGothic16',sans-serif}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:30}
+.flash{position:absolute;inset:0;pointer-events:none;z-index:25;animation:flash .35s forwards}
+@keyframes flash{from{opacity:.9}to{opacity:0}}
+.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.bob{animation:bob 1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+/* overlay */
+#ov{position:absolute;inset:0;background:rgba(10,12,9,.94);z-index:10;display:none;flex-direction:column;overflow-y:auto;padding:14px}
+#ov.show{display:flex}
+#ov.battle{padding:0;overflow:hidden;background:#0b0d0a}
+.card{background:rgba(8,8,8,.85);border:2px solid #f4f4f4;border-radius:8px;box-shadow:0 0 0 2px #000;padding:12px 14px;margin-bottom:12px;font-family:'Kaisei Decol',serif}
+h1{font-family:'Kaisei Decol',serif;font-size:28px;margin:8px 0;text-align:center;color:#ffe14d;font-weight:700;text-shadow:0 2px 0 #7a3b12,0 0 12px rgba(255,200,60,.4)}
+h2{font-family:'Kaisei Decol',serif;font-size:19px;margin:6px 0 8px;color:#ffe14d;font-weight:700}
+.btn{display:block;width:100%;padding:13px;margin:8px 0;font-size:18px;font-family:'Kaisei Decol',serif;font-weight:700;border-radius:8px;border:2px solid #f4f4f4;background:rgba(10,10,10,.85);color:#fff;box-shadow:0 0 0 2px #000;text-align:left;padding-left:34px;position:relative}
+.btn::before{content:"";position:absolute;left:12px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:9px solid #ffe14d;opacity:.0}
+.btn:hover::before,.btn:active::before,.btn.main::before{opacity:1}
+.btn.main{background:linear-gradient(#5a3a12,#2a1a08);border-color:#ffe14d}
+.btn.sub{font-size:15px;font-weight:500;border-color:#aaa}
+.btn:disabled{opacity:.35}
+small{color:#bbb}
+.q{font-size:23px;text-align:center;line-height:1.45;margin:4px 0;font-weight:700;font-family:'M PLUS Rounded 1c',sans-serif}
+.blank{display:inline-block;min-width:66px;border-bottom:3px solid #ffe14d;color:#ffe14d}
+.ja{text-align:center;color:#cfcfcf;font-size:14px}
+.good{color:#7cff6b;font-size:24px;text-align:center;font-family:'Kaisei Decol',serif;font-weight:700}
+.bad{color:#ff7a6a;font-size:24px;text-align:center;font-family:'Kaisei Decol',serif;font-weight:700}
+.ex{font-size:14px;line-height:1.6}
+.ans{color:#ffe14d;font-weight:700;font-size:16px}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:16px}
+td{border:1px solid #666;padding:6px 8px}
+td.k{color:#ffe14d;font-weight:700;text-align:center;width:46%}
+.scroll{background:#f0e2bc;color:#3a2412;border-radius:6px;padding:14px;border-left:10px solid #8b1e14;border-right:10px solid #8b1e14;line-height:1.7;font-family:'Kaisei Decol',serif;box-shadow:0 0 0 2px #000,0 6px 20px rgba(0,0,0,.6)}
+.scroll h2{color:#7a1a0e;text-shadow:none}
+.scroll .eg{font-family:'M PLUS Rounded 1c';background:#fff6dc;border-radius:6px;padding:6px 10px;margin:4px 0}
+.scroll table td{border-color:#c9a86a}
+.scroll td.k{color:#7a3b12}
+.tag{display:inline-block;background:#ffe14d;color:#3a1e00;padding:2px 8px;border-radius:4px;font-size:13px;margin:2px;font-weight:700}
+.bubble{background:rgba(8,8,8,.85);border:2px solid #f4f4f4;border-radius:8px;box-shadow:0 0 0 2px #000;padding:8px 12px;margin:8px 0;font-family:'Kaisei Decol',serif;font-size:15px}
+.bubble::before{content:"アオイ";display:block;font-size:11px;color:#ffe14d}
+/* battle */
+.bt{display:flex;flex-direction:column;height:100%}
+.bt-stage{position:relative;flex:1.15;min-height:0;display:flex;flex-direction:column;justify-content:space-between;padding:8px 10px;
+ background:radial-gradient(ellipse at 50% 70%,#3e5a32 0%,#22311c 45%,#0c120a 100%);overflow:hidden}
+.bt-stage::after{content:"";position:absolute;left:-10%;right:-10%;bottom:34%;height:22%;background:radial-gradient(ellipse,rgba(0,0,0,.45),transparent 70%);pointer-events:none}
+.bt-head{display:flex;justify-content:space-between;align-items:center;font-family:'Kaisei Decol',serif;font-size:16px;z-index:2}
+.bt-head b{color:#ffe14d}
+.bt-field{position:relative;flex:1;display:flex;justify-content:space-between;align-items:flex-end;padding:0 12px;z-index:1}
+.bt-en{position:relative;margin-bottom:28px}
+.bt-hero{position:relative}
+.timer{height:8px;background:rgba(0,0,0,.6);border:1px solid #fff;border-radius:4px;overflow:hidden;margin:4px 0;z-index:2}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff5a3a,#ffe14d 40%,#7cff6b);transform-origin:left;transition:transform 8s linear}
+.bt-q{z-index:2;padding:8px 10px}
+.bt-cmd{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:8px 12px 12px;background:linear-gradient(#141414,#050505);border-top:3px double #f4f4f4;overflow-y:auto}
+.bt-cmd .choice{font-size:24px;padding:12px 12px 12px 40px;margin:6px 0;font-family:'M PLUS Rounded 1c',sans-serif}
+.bt-cmd .herb{font-size:13px;padding:8px 12px 8px 30px;margin-top:4px;width:auto;align-self:flex-end}
+.bt-say{position:absolute;left:10px;right:10px;top:42px;z-index:3;font-family:'Kaisei Decol',serif;font-size:13px;color:#fff;text-align:center;pointer-events:none}
+.bt-say span{display:inline-block;background:rgba(0,0,0,.7);border:1px solid #ddd;border-radius:14px;padding:3px 10px}
+.dash{animation:dash .55s ease-in-out}
+@keyframes dash{40%{transform:translate(150px,-30px) rotate(12deg) scale(1.1)}55%{transform:translate(150px,-30px) rotate(-8deg)}100%{transform:none}}
+.hit{animation:hit .5s}
+@keyframes hit{0%{filter:brightness(1)}15%{filter:brightness(4);transform:translateX(18px) rotate(8deg)}40%{transform:translateX(-6px)}100%{filter:none;transform:none}}
+.blow{animation:blow .9s ease-in forwards}
+@keyframes blow{0%{transform:scale(1)}15%{transform:scale(1.35) rotate(-10deg);filter:brightness(4)}100%{transform:translate(180px,-260px) rotate(720deg) scale(.1);opacity:0}}
+.lunge{animation:lunge .5s}
+@keyframes lunge{40%{transform:translate(-140px,20px) scale(1.2)}100%{transform:none}}
+.flee{animation:flee .9s ease-in forwards}
+@keyframes flee{20%{transform:translateY(-14px) scaleX(-1)}100%{transform:translate(260px,-40px) scaleX(-1);opacity:0}}
+.slash{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;pointer-events:none;z-index:5}
+.slash i{position:absolute;left:-10%;top:50%;width:120%;height:5px;background:linear-gradient(90deg,transparent,#fff,#fff8b0,transparent);box-shadow:0 0 10px #fff,0 0 20px #ffe14d;transform:rotate(-35deg) scaleX(0);animation:sl .35s forwards}
+.slash i:nth-child(2){transform:rotate(30deg) scaleX(0);animation-delay:.08s}
+.slash.red i{background:linear-gradient(90deg,transparent,#ff3b3b,#fff,transparent);box-shadow:0 0 12px #ff3b3b}
+@keyframes sl{0%{transform:rotate(var(--r,-35deg)) scaleX(0);opacity:1}60%{opacity:1}100%{transform:rotate(var(--r,-35deg)) scaleX(1);opacity:0}}
+.pop{position:absolute;left:50%;top:0;transform:translateX(-50%);font-family:'DotGothic16',sans-serif;font-size:28px;color:#fff;z-index:6;pointer-events:none;animation:popu 1s forwards;white-space:nowrap}
+@keyframes popu{0%{transform:translate(-50%,10px) scale(.5);opacity:0}20%{transform:translate(-50%,-10px) scale(1.3);opacity:1}100%{transform:translate(-50%,-60px) scale(1);opacity:0}}
+.bigword{position:absolute;left:0;right:0;top:20%;text-align:center;z-index:26;pointer-events:none;font-family:'Kaisei Decol',serif;font-weight:700;font-size:44px;color:#ffe14d;
+ text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000,0 0 18px #ff9b2a,4px 5px 0 #8b1e14;animation:pop 1.3s cubic-bezier(.2,1.6,.4,1) forwards}
+.bigword small{display:block;font-size:20px;color:#fff}
+@keyframes pop{0%{transform:scale(.2) rotate(-12deg);opacity:0}25%{transform:scale(1.25) rotate(4deg);opacity:1}45%{transform:scale(1) rotate(0)}80%{opacity:1}100%{transform:scale(1.1) translateY(-30px);opacity:0}}
+.pip{display:inline-block;width:12px;height:12px;border-radius:50%;background:#ff3b3b;margin:0 2px;border:1px solid #fff}
+.pip.off{background:#333}
+.combo{color:#ffe14d;font-family:'DotGothic16',sans-serif;font-size:20px}
+.spin{animation:spinA .75s}
+@keyframes spinA{30%{transform:translateY(-70px) rotate(360deg)}60%{transform:translate(140px,-20px) rotate(720deg) scale(1.1)}100%{transform:none}}
+.proj{position:absolute;z-index:28;pointer-events:none;transform:translate(-50%,-50%) scale(.6);transition-property:left,top,transform;transition-timing-function:cubic-bezier(.4,0,1,.6)}
+.proj.go{transform:translate(-50%,-50%) scale(1.3) rotate(10deg)}
+.proj.beam{font-family:'DotGothic16',sans-serif;font-size:34px;color:#fff;text-shadow:0 0 8px #6fd3ff,0 0 18px #6fd3ff,0 0 30px #c38cff;white-space:nowrap}
+.proj.beam.red{text-shadow:0 0 8px #ff3b3b,0 0 20px #ff3b3b}
+.proj.bagp.go{transform:translate(-50%,-50%) rotate(900deg) scale(1.2)}
+.bagi{display:block;width:34px;height:30px;background:#1f1f1f;border:2px solid #666;border-radius:8px}
+.bolt{position:absolute;z-index:28;pointer-events:none;filter:drop-shadow(0 0 8px #ffe14d);animation:boltA .5s forwards}
+@keyframes boltA{0%{opacity:0}10%{opacity:1}30%{opacity:.2}45%{opacity:1}100%{opacity:0}}
+.atkname{position:absolute;left:0;right:0;top:68px;text-align:center;z-index:27;font-family:'Kaisei Decol',serif;font-weight:700;font-size:22px;pointer-events:none;animation:atkA 1s forwards}
+@keyframes atkA{0%{transform:translateX(-110%)}18%{transform:none}80%{transform:none;opacity:1}100%{transform:translateX(110%);opacity:0}}
+.btn.nb::before{display:none}
+.proj.shuri.go{transform:translate(-50%,-50%) rotate(1440deg) scale(1.3)}
+.proj.maskp.go{transform:translate(-50%,-50%) rotate(-30deg) scale(1.6)}
+.maski{display:block;width:44px;height:24px;background:#fff;border:2px solid #ccc;border-radius:8px;box-shadow:inset 0 6px 0 -3px #e6e6e6,inset 0 -6px 0 -3px #e6e6e6}
+.soni{display:block;width:40px;height:70px;border-radius:50%;border-right:7px solid #9ad8ff;box-shadow:6px 0 12px -4px #fff;opacity:.9}
+.proj.sonicp.go{transform:translate(-50%,-50%) scale(1.5)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><canvas id="cv"></canvas>
+    <div id="hud" class="ol"><div class="l"><span id="fl">B1F</span>　<span id="lv">Lv 1</span>　HP <b id="hp">5/5</b><div class="hpbar"><i id="hpb"></i></div></div>
+      <div style="text-align:right"><span class="sc" id="sc"></span><div id="hb" style="font-size:13px;margin-top:2px"></div></div></div></div>
+  <div id="msg" class="win"><canvas id="face" width="84" height="84"></canvas><div id="mbox"><div id="sys"></div><div id="com"></div></div></div>
+  <div id="bottom" class="win"><canvas id="mm"></canvas><div class="mmlabel">MAP</div><div id="hint"><div class="arrows">↖ ↑ ↗<br>← ・ →<br>↙ ↓ ↘</div>フリックで移動（ななめもOK）<br><small>指をはなさなければ走り続ける</small></div>
+    <div class="minibtns"><button id="waitBtn">足ぶみ</button><button id="bagBtn">持ち物</button><button id="bookBtn">巻物</button><button id="helpBtn">？</button></div></div>
+  <div id="ov"></div>
+  <canvas id="fx"></canvas>
+</div>
+<script>
+const A="アオイ",N="",PH="地図アプリ";
+const CH=[
+{name:"be動詞の洞窟",floors:5,ns:4,depth:0,pal:["#4a3b2e","#55443a","#211812","#2f241c"],
+ en:["アムイズスライム","ノットバット","ギモンゴーレム","ワズゴースト"],kinds:[1,2,3,4],cols:["#4fa3e0","#7b4fb3","#8a8f96","#e6efff"],
+ boss:{name:"ビーキング",col:"#d9483b"},
+ sc:{
+ 1:{t:"be動詞の巻物①",s:"〜です（am / is / are）",b:`<p>「〜です」「〜にいる」は <b>be動詞</b> で表す。<br>形は<b>主語</b>で決まる！</p>
+<table><tr><td class="k">I</td><td>→ <b>am</b></td></tr><tr><td class="k">you・2人以上</td><td>→ <b>are</b></td></tr><tr><td class="k">それ以外の1人・1つ</td><td>→ <b>is</b></td></tr></table>
+<div class="eg">I <b>am</b> Aoi.　（ぼくはアオイです）</div><div class="eg">You <b>are</b> kind.　（きみはやさしい）</div><div class="eg">He <b>is</b> tall.　（彼は背が高い）</div>
+<p>合言葉：<b>「I は am、you と複数は are、ほかは is」</b></p>`,c:["Ken ___ my friend.","Ken は1人だよね？",["is","are"]]},
+ 2:{t:"be動詞の巻物②",s:"〜ではありません（否定文）",b:`<p>be動詞のうしろに <b>not</b> を置くだけ！</p>
+<div class="eg">I am a student.<br>→ I am <b>not</b> a student.</div>
+<table><tr><td class="k">is not</td><td>→ <b>isn't</b></td></tr><tr><td class="k">are not</td><td>→ <b>aren't</b></td></tr><tr><td class="k">I am not</td><td>→ <b>I'm not</b></td></tr></table>
+<p>注意：be動詞の文に <b>don't</b> は使わない！</p>`,c:["This ___ my bag.","be動詞の文だから don't は使わない…",["isn't","don't"]]},
+ 3:{t:"be動詞の巻物③",s:"〜ですか？（疑問文）",b:`<p>be動詞を<b>文の先頭</b>へ。最後に <b>?</b></p>
+<div class="eg">You are hungry.<br>→ <b>Are</b> you hungry?</div>
+<p>答え方も be動詞で！</p>
+<table><tr><td class="k">はい</td><td>Yes, I <b>am</b>. / Yes, he <b>is</b>.</td></tr><tr><td class="k">いいえ</td><td>No, I'm <b>not</b>. / No, he <b>isn't</b>.</td></tr></table>`,c:["___ she your sister?","She is → be動詞を前に出すと…",["Is","Does"]]},
+ 4:{t:"be動詞の巻物④",s:"〜でした（過去形）",b:`<table><tr><td class="k">am / is</td><td>→ <b>was</b></td></tr><tr><td class="k">are</td><td>→ <b>were</b></td></tr></table>
+<p>目印：<b>yesterday</b>（きのう）、<b>last 〜</b>（この前の〜）、<b>〜 ago</b>（〜前）、<b>then</b>（そのとき）</p>
+<div class="eg">I <b>was</b> busy yesterday.</div><div class="eg">They <b>were</b> in Tokyo last week.</div>`,c:["We ___ happy yesterday.","we はもともと are。are の過去は…",["were","was"]]}},
+ q:[
+[1,"I ___ a student.",["am","is","are"],"私は生徒です。","I のときは <b>am</b>。"],
+[1,"You ___ my friend.",["are","am","is"],"あなたは私の友だちです。","you のときは <b>are</b>。"],
+[1,"He ___ tall.",["is","am","are"],"彼は背が高い。","he（1人）のときは <b>is</b>。"],
+[1,"She ___ a nurse.",["is","are","am"],"彼女は看護師です。","she（1人）のときは <b>is</b>。"],
+[1,"We ___ hungry.",["are","is","am"],"私たちはおなかがすいています。","we（2人以上）のときは <b>are</b>。"],
+[1,"They ___ in the park.",["are","is","am"],"彼らは公園にいます。","they は <b>are</b>。「〜にいる」もbe動詞。"],
+[1,"This ___ my bag.",["is","are","am"],"これは私のかばんです。","this（1つ）のときは <b>is</b>。"],
+[1,"Tom ___ from Canada.",["is","are","am"],"トムはカナダ出身です。","Tom（1人）のときは <b>is</b>。"],
+[1,"Ken and I ___ classmates.",["are","am","is"],"ケンと私はクラスメートです。","Ken and I は2人なので <b>are</b>。"],
+[1,"It ___ cold today.",["is","are","am"],"今日は寒い。","it のときは <b>is</b>。"],
+[1,"These ___ apples.",["are","is","am"],"これらはりんごです。","these（2つ以上）のときは <b>are</b>。"],
+[1,"I ___ fine.",["am","are","is"],"私は元気です。","I のときは <b>am</b>。"],
+[2,"I am ___ a teacher.",["not","no","don't"],"私は先生ではありません。","be動詞のうしろに <b>not</b>。"],
+[2,"He ___ not busy.",["is","are","am"],"彼はいそがしくありません。","he なので is、そのあとに not。"],
+[2,"We ___ tired.",["aren't","isn't","don't"],"私たちはつかれていません。","we は are → <b>aren't</b>。"],
+[2,"This ___ my pen.",["isn't","aren't","don't"],"これは私のペンではありません。","this は is → <b>isn't</b>。"],
+[2,"Tom ___ a student.",["isn't","aren't","don't"],"トムは生徒ではありません。","be動詞の文に don't は使わない。"],
+[2,"You ___ late.",["aren't","isn't","don't"],"あなたは遅刻していません。","you は are → <b>aren't</b>。"],
+[2,"It ___ hot today.",["isn't","aren't","not"],"今日は暑くありません。","it は is → <b>isn't</b>。"],
+[2,"My dogs ___ big.",["aren't","isn't","don't"],"私の犬たちは大きくありません。","dogs（2ひき以上）→ <b>aren't</b>。"],
+[2,"I'm ___ sleepy.",["not","no","don't"],"私はねむくありません。","I'm = I am。うしろに <b>not</b>。"],
+[2,"They ___ at school.",["aren't","isn't","not"],"彼らは学校にいません。","they は are → <b>aren't</b>。"],
+[3,"___ you a student?",["Are","Is","Do"],"あなたは生徒ですか？","You are → <b>Are</b> you 〜?"],
+[3,"___ he your brother?",["Is","Are","Does"],"彼はあなたのお兄さんですか？","He is → <b>Is</b> he 〜?"],
+[3,"___ they Japanese?",["Are","Is","Do"],"彼らは日本人ですか？","They are → <b>Are</b> they 〜?"],
+[3,"Is this your cap? ― Yes, it ___.",["is","does","are"],"これはあなたのぼうし？―はい。","Is 〜? には Yes, 〜 <b>is</b>."],
+[3,"Are you hungry? ― No, I'm ___.",["not","no","isn't"],"おなかすいてる？―いいえ。","No, I'm <b>not</b>."],
+[3,"Is she a doctor? ― Yes, she ___.",["is","does","are"],"彼女は医者ですか？―はい。","Yes, she <b>is</b>."],
+[3,"Are they your friends? ― Yes, they ___.",["are","is","do"],"彼らは友だち？―はい。","Yes, they <b>are</b>."],
+[3,"___ Ken from Osaka?",["Is","Are","Does"],"ケンは大阪出身ですか？","Ken is → <b>Is</b> Ken 〜?"],
+[3,"Is it sunny? ― No, it ___.",["isn't","aren't","doesn't"],"晴れてる？―いいえ。","No, it <b>isn't</b>."],
+[3,"Where ___ you from?",["are","is","do"],"どこの出身ですか？","you なので <b>are</b>。"],
+[3,"What ___ this?",["is","are","do"],"これは何ですか？","this なので <b>is</b>。"],
+[4,"I ___ busy yesterday.",["was","were","am"],"私はきのういそがしかった。","yesterday＝過去。I は <b>was</b>。"],
+[4,"They ___ in Tokyo last week.",["were","was","are"],"彼らは先週東京にいました。","they は <b>were</b>。"],
+[4,"She ___ sick yesterday.",["was","were","is"],"彼女はきのう病気でした。","is の過去は <b>was</b>。"],
+[4,"We ___ happy then.",["were","was","are"],"私たちはそのとき幸せでした。","are の過去は <b>were</b>。"],
+[4,"It ___ rainy yesterday.",["was","were","is"],"きのうは雨でした。","it は <b>was</b>。"],
+[4,"You ___ late this morning.",["were","was","are"],"あなたは今朝遅刻しました。","you は <b>were</b>。"],
+[4,"My father ___ a teacher ten years ago.",["was","were","is"],"父は10年前先生でした。","ago＝過去。<b>was</b>。"],
+[4,"___ you at home last night?",["Were","Was","Did"],"昨夜は家にいましたか？","<b>Were</b> you 〜?"],
+[4,"He ___ not tired yesterday.",["was","were","did"],"彼はきのうつかれていなかった。","was not。"],
+[4,"The books ___ on the desk an hour ago.",["were","was","are"],"本は1時間前、机の上にありました。","books の過去は <b>were</b>。"],
+[4,"I ___ ten last year.",["was","were","am"],"私は去年10歳でした。","I は <b>was</b>。"],
+[4,"___ it hot yesterday?",["Was","Were","Did"],"きのうは暑かった？","<b>Was</b> it 〜?"]],
+ intro:[
+[N,"春。アオイは、ついに<b>福岡工業大学</b>に合格した。","hero"],
+[A,"ニコッ。これで英語ともお別れだ。……たぶん。","hero"],
+[N,"入学式の朝。黒いリュックを背負い、白いポロシャツで駅に降り立ったアオイ。","hero"],
+[N,"……ところが、駅を出て3分で<b>迷子</b>になった。","hero"],
+[A,"ニコッ。……ここ、どこ？","hero"],
+[PH,"『Turn left.』","phone"],
+[A,"えっ、地図アプリが英語になってる！？　設定なんて触ってないのに！","hero"],
+[PH,"『Go straight. Go down the stairs.』","phone"],
+[N,"言われるまま進むと、「工事中」の看板の奥に、古びた階段があった。","none"],
+[A,"近道かな。入学式まであと90分。まあ、なんとかなるでしょ。","hero"],
+[N,"階段を降りた瞬間、うしろの扉が<b>バタン！</b>　あたりは真っ暗になった。","none"],
+["？？？","フォッフォッフォ……ようこそ、<b>be動詞の洞窟</b>へ。","shadow"],
+["？？？","わしは<b>ビーキング</b>！　この町の <b>am・is・are</b> は、すべていただいた！","shadow"],
+[A,"ぼくは、アオイ……で……。あれ？　「です」まで言えない！？","hero"],
+["？？？","新入生よ、入学式の自己紹介で名乗れず、恥をかくがよい！　フォッフォッ……ゴホッゴホッ。","shadow"],
+[A,"……むせてる。","hero"],
+[N,"be動詞を取り返す方法はただ一つ。洞窟に隠された<b>be動詞の巻物①〜④</b>を集め、最深部のビーキングをたおすこと！","none"],
+[A,"ニコッ。……入学式、間に合うかな。","hero"],
+[N,"<b>B1F</b>　足元を、青いスライムがぷるぷる横切った。","e1"],
+["スライム","I am！　You are！　He is！","e1"],
+[A,"……うるさいけど、なんかヒントっぽいこと言ってる。","hero"]],
+ fl:{2:[[N,"<b>B2F</b>　入学式まで、あと70分。","e2"],["コウモリ","No！　Not！　Isn't！　Aren't！","e2"],[A,"全部否定してくる……。入学前から心が折れそう。","hero"]],
+ 3:[[N,"<b>B3F</b>　入学式まで、あと50分。","e3"],["ゴーレム","……Are you lost?","e3"],[A,"Yes, I am.　……はい、迷子です。","hero"],[A,"あれ？　いま英語で答えられた。ニコッ。","hero"]],
+ 4:[[N,"<b>B4F</b>　入学式まで、あと30分。","e4"],["ゴースト","あのころは……楽しかった……。It was fun... We were happy...","e4"],[A,"過去の話ばっかり。ぼくは<b>未来の入学式</b>に行きたいんだけど。","hero"]],
+ 5:[[N,"<b>B5F</b>　入学式まで、あと10分。","none"],[N,"奥から、むせる声が聞こえる……。","shadow"],[A,"ニコッ。……最後だ。","hero"]]},
+ bt:[["ビーキング","よくぞここまで来たな、新入生よ。","boss"],
+["ビーキング","わしはな……英語が<b>大きらい</b>だったのじゃ。だから世界から be動詞を消してやるのじゃ！","boss"],
+[A,"……わかる。ぼくも英語、大きらい。","hero"],
+["ビーキング","お、おぬし……わかってくれるのか！？","boss"],
+[A,"ニコッ。でもさ、自己紹介くらいは自分の言葉でしたいんだよね。<b>返してもらうよ、be動詞！</b>","hero"],
+["ビーキング","ぐぬぬ……ならば勝負じゃ！","boss"]],
+ end:[["ビーキング","ぐはっ……！　わしの負けじゃ……。英語も……ちょっとだけ、悪くないかもな……。","boss"],
+[N,"巻物が光り、町じゅうに <b>am・is・are</b> が戻ってきた！","none"],
+[A,"ニコッ。これで自己紹介できる。さあ、入学式へ――","hero"],
+[N,"その瞬間。足元が<b>バキッ！</b>と割れた。","none"],
+[A,"え。","hero"],
+[N,"アオイは、さらに深い地の底へ落ちていった……。","none"],
+[PH,"『Recalculating……　地上まで <b>1000m</b>』","phone"],
+[A,"……ニコッ。入学式、たぶん終わったな。","hero"]]},
+
+{name:"一般動詞の鍾乳洞",floors:3,ns:3,depth:1000,pal:["#33465a","#3e5368","#141c26","#22303f"],
+ en:["プレイスライム","ドントバット","ドゥーユーゴーレム"],kinds:[1,2,3],cols:["#5fd0c8","#4a6fd1","#9fb3c8"],boss:{name:"ドゥーナッシング",col:"#8b8fa8"},
+ sc:{
+ 1:{t:"一般動詞の巻物①",s:"〜します（一般動詞）",b:`<p>be動詞以外の、<b>動き・気持ち</b>を表す動詞を<b>一般動詞</b>という。</p>
+<table><tr><td class="k">play</td><td>（スポーツを）する</td></tr><tr><td class="k">like</td><td>好きだ</td></tr><tr><td class="k">have</td><td>持っている</td></tr><tr><td class="k">go</td><td>行く</td></tr></table>
+<div class="eg">I <b>play</b> soccer.</div><div class="eg">I <b>like</b> games.</div>
+<p>注意：be動詞と一般動詞は<b>いっしょに使わない</b>！<br>✕ I am play soccer.</p>`,c:["I ___ tennis.","be動詞といっしょに使わない…",["play","am play"]]},
+ 2:{t:"一般動詞の巻物②",s:"〜しません（否定文）",b:`<p>動詞の前に <b>don't</b>（do not）を置く。</p>
+<div class="eg">I like carrots.<br>→ I <b>don't</b> like carrots.</div>
+<p>be動詞の文は not、一般動詞の文は <b>don't</b>！</p>`,c:["I ___ like milk.","like は一般動詞だから…",["don't","am not"]]},
+ 3:{t:"一般動詞の巻物③",s:"〜しますか？（疑問文）",b:`<p><b>Do</b> を文の先頭に置く。</p>
+<div class="eg">You play games.<br>→ <b>Do</b> you play games?</div>
+<table><tr><td class="k">はい</td><td>Yes, I <b>do</b>.</td></tr><tr><td class="k">いいえ</td><td>No, I <b>don't</b>.</td></tr></table>`,c:["___ you like music?","like は一般動詞…",["Do","Are"]]}},
+ q:[
+[1,"I ___ soccer every day.",["play","am","plays"],"私は毎日サッカーをします。","I のときは動詞そのまま。be動詞はいらない。"],
+[1,"We ___ English.",["study","are","studies"],"私たちは英語を勉強します。","we → 動詞そのまま。"],
+[1,"I ___ a cat.",["have","am","has"],"私はネコを飼っています。","have＝持っている・飼っている。"],
+[1,"They ___ to school by bus.",["go","are","goes"],"彼らはバスで学校に行きます。","they → go。"],
+[1,"You ___ games.",["like","are like","likes"],"あなたはゲームが好きです。","be動詞と一般動詞はいっしょに使わない。"],
+[1,"I ___ breakfast at seven.",["eat","am","eats"],"私は7時に朝ごはんを食べます。","eat＝食べる。"],
+[1,"I ___ TV after dinner.",["watch","am","watches"],"夕食後にテレビを見ます。","watch＝見る。"],
+[2,"I ___ like carrots.",["don't","am not","not"],"私はにんじんが好きではありません。","一般動詞の否定は <b>don't</b>＋動詞。"],
+[2,"We ___ have a car.",["don't","aren't","not"],"私たちは車を持っていません。","we → don't have。"],
+[2,"I don't ___ coffee.",["drink","drinks","am drink"],"私はコーヒーを飲みません。","don't のあとは動詞そのまま。"],
+[2,"They ___ play baseball.",["don't","aren't","isn't"],"彼らは野球をしません。","一般動詞なので don't。"],
+[2,"You ___ know him.",["don't","aren't","not"],"あなたは彼を知りません。","know は一般動詞 → don't。"],
+[2,"I ___ study on Sunday.",["don't","am not","no"],"日曜日は勉強しません。","study は一般動詞 → don't。"],
+[3,"___ you play the piano?",["Do","Are","Is"],"あなたはピアノをひきますか？","一般動詞の疑問文は <b>Do</b> を前に。"],
+[3,"Do you like cats? ― Yes, I ___.",["do","am","like"],"ネコは好き？―はい。","Do で聞かれたら do で答える。"],
+[3,"Do they live in Fukuoka? ― No, they ___.",["don't","aren't","do"],"彼らは福岡に住んでいる？―いいえ。","No, they <b>don't</b>."],
+[3,"___ you have a pen?",["Do","Are","Have"],"ペンを持っていますか？","have は一般動詞 → Do you have 〜?"],
+[3,"Do you ___ English?",["speak","speaks","speaking"],"英語を話しますか？","Do のあとは動詞そのまま。"],
+[3,"___ we need a ticket?",["Do","Are","Is"],"チケットは必要ですか？","need は一般動詞 → Do。"]],
+ intro:[[N,"<b>地下1000m</b>。しずくの音だけが響く、つめたい鍾乳洞。","none"],[A,"ニコッ。……ここ、寒い。","hero"],["スライム","I play！ I eat！ I sleep！","e1"],[A,"楽しそうでいいな。ぼくは今、迷子をしています。","hero"],[N,"この階層には<b>一般動詞の巻物①〜③</b>が隠されている。","none"]],
+ fl:{2:[[N,"<b>地下960m</b>。コウモリが「I don't！ I don't！」と飛び回る。","e2"]],3:[[N,"<b>地下920m</b>。奥で、だれかがゴロゴロ寝転んでいる……。","boss"]]},
+ bt:[["ドゥーナッシング","……なにもしたくない。I don't play. I don't study. I don't do anything.","boss"],[A,"わかる。ぼくも休みの日はそう。","hero"],["ドゥーナッシング","だろ？　だからここで一生ゴロゴロするんだ。","boss"],[A,"ニコッ。でも、ぼくは地上に帰る。<b>I go home！</b>","hero"],["ドゥーナッシング","……めんどくさいけど、相手してやる。","boss"]],
+ end:[["ドゥーナッシング","負けた……。たまには、なにか、するか……。I play… games.","boss"],[A,"それ、いつもしてるやつ。","hero"],[N,"天井に、上へ続く穴が見えた。","none"],[A,"ニコッ。一歩ずつ、上へ。","hero"]]},
+
+{name:"三単現の地底湖",floors:3,ns:3,depth:875,pal:["#24504f","#2d5f5d","#0e2222","#173535"],
+ en:["エスクラゲ","ダズントバット","ダズゴーレム"],kinds:[4,2,3],cols:["#9be7ff","#2f8f8a","#6fa0a0"],boss:{name:"エスコレクター",col:"#3fb6a8"},
+ sc:{
+ 1:{t:"三単現の巻物①",s:"he / she のとき、動詞に s",b:`<p>主語が <b>I・you 以外の1人・1つ</b>のとき、動詞に <b>s</b> をつける。</p>
+<div class="eg">I play tennis.<br>→ He play<b>s</b> tennis.</div>
+<table><tr><td class="k">ふつう</td><td>plays, likes</td></tr><tr><td class="k">es</td><td>goes, watches</td></tr><tr><td class="k">y→ies</td><td>studies</td></tr><tr><td class="k">特別</td><td>have → <b>has</b></td></tr></table>`,c:["Ken ___ soccer.","Ken は1人。I でも you でもない…",["plays","play"]]},
+ 2:{t:"三単現の巻物②",s:"〜しません（doesn't）",b:`<p>he / she などのときは <b>doesn't</b>＋動詞の<b>原形</b>。</p>
+<div class="eg">He plays tennis.<br>→ He <b>doesn't</b> play tennis.</div>
+<p>注意：doesn't のあとは <b>s をとる</b>！<br>✕ He doesn't plays.</p>`,c:["She ___ like fish.","she は1人…",["doesn't","don't"]]},
+ 3:{t:"三単現の巻物③",s:"〜しますか？（Does）",b:`<p><b>Does</b> を先頭に。動詞は<b>原形</b>にもどす。</p>
+<div class="eg">He plays tennis.<br>→ <b>Does</b> he play tennis?</div>
+<table><tr><td class="k">はい</td><td>Yes, he <b>does</b>.</td></tr><tr><td class="k">いいえ</td><td>No, he <b>doesn't</b>.</td></tr></table>`,c:["___ your sister play tennis?","sister は1人…",["Does","Do"]]}},
+ q:[
+[1,"He ___ tennis.",["plays","play","playing"],"彼はテニスをします。","he → 動詞に <b>s</b>。"],
+[1,"My mother ___ a car.",["has","have","haves"],"母は車を持っています。","have は <b>has</b> に変身。"],
+[1,"Ken ___ to school by bike.",["goes","go","gos"],"ケンは自転車で通学します。","go → <b>goes</b>。"],
+[1,"She ___ English hard.",["studies","study","studys"],"彼女は英語を一生けんめい勉強します。","study → <b>studies</b>。"],
+[1,"Tom ___ TV every night.",["watches","watch","watchs"],"トムは毎晩テレビを見ます。","watch → <b>watches</b>。"],
+[1,"I ___ milk every morning.",["drink","drinks","drinking"],"私は毎朝牛乳を飲みます。","I のときは s をつけない！"],
+[1,"My dog ___ fast.",["runs","run","running"],"私の犬は速く走ります。","dog（1ぴき）→ runs。"],
+[2,"He ___ like natto.",["doesn't","don't","isn't"],"彼は納豆が好きではない。","he → <b>doesn't</b>。"],
+[2,"She doesn't ___ coffee.",["drink","drinks","drinking"],"彼女はコーヒーを飲まない。","doesn't のあとは原形。"],
+[2,"Aya ___ play the piano.",["doesn't","don't","isn't"],"アヤはピアノをひかない。","Aya（1人）→ doesn't。"],
+[2,"My father ___ have a car.",["doesn't","don't","isn't"],"父は車を持っていない。","father → doesn't have。"],
+[2,"They ___ live here.",["don't","doesn't","aren't"],"彼らはここに住んでいない。","they は複数 → don't。"],
+[2,"It doesn't ___ much.",["rain","rains","raining"],"あまり雨が降らない。","doesn't＋原形。"],
+[3,"___ he play soccer?",["Does","Do","Is"],"彼はサッカーをしますか？","he → <b>Does</b> he 〜?"],
+[3,"Does she ___ math?",["like","likes","liking"],"彼女は数学が好き？","Does のあとは原形。"],
+[3,"Does Ken have a bike? ― Yes, he ___.",["does","do","has"],"ケンは自転車を持ってる？―はい。","Yes, he <b>does</b>."],
+[3,"Does your cat eat fish? ― No, it ___.",["doesn't","don't","isn't"],"ネコは魚を食べる？―いいえ。","No, it <b>doesn't</b>."],
+[3,"___ your brother study at night?",["Does","Do","Is"],"お兄さんは夜勉強する？","brother（1人）→ Does。"],
+[3,"___ they speak Japanese?",["Do","Does","Are"],"彼らは日本語を話す？","they → Do。"]],
+ intro:[[N,"<b>地下875m</b>。目の前に、青く光る地底湖が広がっていた。","none"],["クラゲ","He plays！ She goes！ It has！ s！s！s！","e1"],[A,"語尾に「s」ばっかり……シューシューうるさい。","hero"],[N,"この階層には<b>三単現の巻物①〜③</b>が隠されている。","none"]],
+ fl:{2:[[N,"<b>地下835m</b>。湖面から「doesn't… doesn't…」とつぶやきが聞こえる。","e2"]],3:[[N,"<b>地下795m</b>。湖の島に、大きな袋をかついだ影が。","boss"]]},
+ bt:[["エスコレクター","ヒッヒッ。わしは世界じゅうの<b>「s」</b>を集めておる。He play. She go. ……ほれ、s がないと変じゃろう？","boss"],[A,"たしかに、なんかムズムズする。","hero"],["エスコレクター","この s は全部わしのもの！　返してほしければ勝負じゃ！","boss"]],
+ end:[["エスコレクター","わしの s がぁ〜！　He play<b>s</b>……ちゃんと戻っていく……。","boss"],[N,"湖の水が引き、上へ続く階段があらわれた。","none"],[A,"ニコッ。He climbs. ……じゃなくて、I climb.","hero"]]},
+
+{name:"複数形と代名詞の水晶窟",floors:3,ns:3,depth:750,pal:["#3f2f55","#4c3966","#1a1226","#2a1f3c"],
+ en:["ブックススライム","マインバット","ハウメニーゴーレム"],kinds:[1,2,3],cols:["#c38cff","#e05fbf","#b6a2d8"],boss:{name:"ワタシノモノ",col:"#a35bd8"},
+ sc:{
+ 1:{t:"複数形の巻物",s:"2つ以上は名詞に s",b:`<p>2つ（2人）以上のときは、名詞に <b>s</b>。</p>
+<table><tr><td class="k">ふつう</td><td>book → books</td></tr><tr><td class="k">es</td><td>box → boxes</td></tr><tr><td class="k">y→ies</td><td>city → cities</td></tr><tr><td class="k">特別</td><td>child → <b>children</b><br>man → <b>men</b></td></tr></table>
+<p>a / an は<b>1つのときだけ</b>。母音で始まる語は <b>an</b>（an apple）。</p>`,c:["I have two ___.","2ひきだから…",["dogs","dog"]]},
+ 2:{t:"代名詞の巻物①",s:"「〜は」「〜の」「〜を」「〜のもの」",b:`<table><tr><td class="k">〜は</td><td>〜の / 〜を / 〜のもの</td></tr>
+<tr><td class="k">I</td><td>my / me / mine</td></tr><tr><td class="k">you</td><td>your / you / yours</td></tr><tr><td class="k">he</td><td>his / him / his</td></tr><tr><td class="k">she</td><td>her / her / hers</td></tr><tr><td class="k">we</td><td>our / us / ours</td></tr><tr><td class="k">they</td><td>their / them / theirs</td></tr></table>`,c:["This is ___ bag.","「私の」かばん…",["my","me"]]},
+ 3:{t:"代名詞の巻物②",s:"How many と these / those",b:`<p>数をたずねるときは <b>How many＋複数形</b>。</p>
+<div class="eg"><b>How many</b> books do you have?<br>― I have three books.</div>
+<table><tr><td class="k">this（これ）</td><td>→ <b>these</b>（これら）</td></tr><tr><td class="k">that（あれ）</td><td>→ <b>those</b>（あれら）</td></tr></table>`,c:["___ many cats do you have?","数をたずねる…",["How","What"]]}},
+ q:[
+[1,"I have three ___.",["books","book","bookes"],"私は本を3冊持っています。","3冊 → books。"],
+[1,"She has two ___.",["boxes","boxs","box"],"彼女は箱を2つ持っている。","x で終わる → <b>es</b>。"],
+[1,"Many ___ play in the park.",["children","childs","child"],"たくさんの子どもが公園で遊ぶ。","child の複数形は <b>children</b>。"],
+[1,"I want ___ apple.",["an","a","two"],"りんごが1つほしい。","母音で始まる語には <b>an</b>。"],
+[1,"I like ___.",["dogs","dog","a dogs"],"私は犬が好きです。","「〜が好き」は複数形が自然。"],
+[1,"He has five ___.",["pens","pen","a pen"],"彼はペンを5本持っている。","5本 → pens。"],
+[1,"Those ___ are tall.",["men","mans","man"],"あの男の人たちは背が高い。","man の複数形は <b>men</b>。"],
+[2,"This is ___ bag.",["my","me","I"],"これは私のかばんです。","「私の」は <b>my</b>。"],
+[2,"I like ___.",["him","he","his"],"私は彼が好きです。","「彼を」は <b>him</b>。"],
+[2,"___ name is Yuki.",["Her","She","Hers"],"彼女の名前はユキです。","「彼女の」は <b>her</b>。"],
+[2,"This pen is ___.",["mine","my","me"],"このペンは私のものです。","「私のもの」は <b>mine</b>。"],
+[2,"Do you know ___?",["them","they","their"],"あなたは彼らを知っていますか？","「彼らを」は <b>them</b>。"],
+[2,"___ are good friends.",["We","Us","Our"],"私たちはよい友だちです。","「私たちは」は <b>we</b>。"],
+[2,"Is this ___ cap?",["your","you","yours"],"これはあなたのぼうし？","名詞の前は <b>your</b>。"],
+[3,"___ many pens do you have?",["How","What","Who"],"ペンを何本持っていますか？","数は <b>How many</b>。"],
+[3,"How many ___ do you have?",["cats","cat","a cat"],"ネコを何びき飼っていますか？","How many のあとは複数形。"],
+[3,"___ are my shoes.",["These","This","It"],"これらは私のくつです。","this の複数形は <b>these</b>。"],
+[3,"___ are his books.",["Those","That","It"],"あれらは彼の本です。","that の複数形は <b>those</b>。"],
+[3,"How many brothers do you have? ― I have ___.",["two","two brother","a two"],"兄弟は何人？―2人です。","数で答える。"],
+[3,"These ___ are new.",["bikes","bike","a bike"],"これらの自転車は新しい。","these のあとは複数形。"]],
+ intro:[[N,"<b>地下750m</b>。壁一面に、紫の水晶がきらめいている。","none"],["コウモリ","Mine！ Mine！ ぜんぶ Mine！","e2"],[A,"……全部自分のものにしたがるタイプだ。","hero"],[N,"この階層には<b>複数形と代名詞の巻物①〜③</b>が隠されている。","none"]],
+ fl:{2:[[N,"<b>地下710m</b>。水晶に「my」「me」「mine」の文字が浮かんでいる。","e2"]],3:[[N,"<b>地下670m</b>。「ぜーんぶ、わたしのもの」と声がする。","boss"]]},
+ bt:[["ワタシノモノ","この水晶も、この洞窟も、おまえのリュックも、ぜーんぶ <b>mine</b>！","boss"],[A,"リュックはだめ。それは <b>mine</b>。","hero"],["ワタシノモノ","むっ、my と mine を使い分けおった……！　勝負！","boss"]],
+ end:[["ワタシノモノ","くっ……。This is <b>your</b> backpack. 返す……。","boss"],[A,"ニコッ。Thank you.","hero"],[N,"水晶が道を照らし、上へ続く坂があらわれた。","none"]]},
+
+{name:"疑問詞の迷路",floors:3,ns:3,depth:625,pal:["#4d4630","#5b5339","#1f1c10","#302b1a"],
+ en:["ワットスライム","ホエアバット","ハウゴーレム"],kinds:[1,2,3],cols:["#e0b84f","#c27a3a","#a89a6a"],boss:{name:"ナンデスカ",col:"#e07a5f"},
+ sc:{
+ 1:{t:"疑問詞の巻物①",s:"What（何）／ Who（だれ）",b:`<p>疑問詞は<b>文の先頭</b>に置く。</p>
+<div class="eg"><b>What</b> is this? ― It's a pen.</div><div class="eg"><b>What</b> do you like? ― I like music.</div><div class="eg"><b>Who</b> is he? ― He is Ken.</div>
+<p>What＋名詞＝「何の〜」（What sport ...?）</p>`,c:["___ is that? ― It's a dog.","答えは「犬」＝もの…",["What","Who"]]},
+ 2:{t:"疑問詞の巻物②",s:"Where / When / Which / Whose",b:`<table><tr><td class="k">Where</td><td>どこ</td></tr><tr><td class="k">When</td><td>いつ</td></tr><tr><td class="k">Which</td><td>どちら</td></tr><tr><td class="k">Whose</td><td>だれの</td></tr></table>
+<div class="eg"><b>Where</b> do you live? ― In Fukuoka.</div><div class="eg"><b>Whose</b> bag is this? ― It's Aya's.</div>`,c:["___ do you live? ― In Fukuoka.","答えは「場所」…",["Where","When"]]},
+ 3:{t:"疑問詞の巻物③",s:"How のなかまと What time",b:`<table><tr><td class="k">How</td><td>どう・どうやって</td></tr><tr><td class="k">How old</td><td>何歳</td></tr><tr><td class="k">How many</td><td>いくつ</td></tr><tr><td class="k">How much</td><td>いくら</td></tr><tr><td class="k">What time</td><td>何時</td></tr></table>
+<div class="eg"><b>How</b> do you go to school? ― By bus.</div>`,c:["___ old are you? ― I'm fifteen.","年齢をたずねる…",["How","What"]]}},
+ q:[
+[1,"___ is this? ― It's a pen.",["What","Who","Where"],"これは何？―ペンです。","「何」は <b>What</b>。"],
+[1,"___ is that boy? ― He is Ken.",["Who","What","Where"],"あの男の子はだれ？―ケンです。","「だれ」は <b>Who</b>。"],
+[1,"What ___ you like?",["do","are","is"],"何が好きですか？","like は一般動詞 → What <b>do</b> you 〜?"],
+[1,"___ do you want? ― A new bike.",["What","Who","When"],"何がほしい？―新しい自転車。","「何」→ What。"],
+[1,"Who ___ that woman?",["is","are","do"],"あの女性はだれ？","woman は1人 → is。"],
+[1,"___ sport do you like?",["What","Who","How"],"何のスポーツが好き？","What＋名詞＝何の〜。"],
+[2,"___ do you live? ― In Fukuoka.",["Where","When","Who"],"どこに住んでいる？―福岡。","場所は <b>Where</b>。"],
+[2,"___ is your birthday? ― It's May 5.",["When","Where","What"],"誕生日はいつ？―5月5日。","時は <b>When</b>。"],
+[2,"___ bag is this? ― It's Aya's.",["Whose","Who","Which"],"これはだれのかばん？―アヤの。","「だれの」は <b>Whose</b>。"],
+[2,"___ do you like, cats or dogs?",["Which","What","Who"],"ネコと犬、どちらが好き？","「どちら」は <b>Which</b>。"],
+[2,"Where ___ he from?",["is","does","are"],"彼はどこ出身？","he is → Where is he 〜?"],
+[2,"When ___ you play tennis?",["do","are","is"],"いつテニスをする？","play は一般動詞 → do。"],
+[3,"___ old are you?",["How","What","Who"],"何歳ですか？","年齢は <b>How old</b>。"],
+[3,"___ much is this cap?",["How","What","Which"],"このぼうしはいくら？","値段は <b>How much</b>。"],
+[3,"___ time is it? ― It's ten.",["What","How","When"],"何時？―10時。","時刻は <b>What time</b>。"],
+[3,"___ do you go to school? ― By bus.",["How","What","Where"],"どうやって通学する？―バスで。","手段は <b>How</b>。"],
+[3,"How ___ pencils do you have?",["many","much","old"],"えんぴつは何本？","数は How <b>many</b>。"],
+[3,"How ___ you? ― I'm fine.",["are","is","do"],"元気？―元気です。","How are you?"]],
+ intro:[[N,"<b>地下625m</b>。分かれ道だらけの迷路に出た。","none"],[A,"ニコッ。迷子のプロとして言わせてもらうと……これは迷う。","hero"],["ゴーレム","What？ Where？ When？ Who？","e3"],[A,"それはぼくが聞きたい。","hero"],[N,"この階層には<b>疑問詞の巻物①〜③</b>が隠されている。","none"]],
+ fl:{2:[[N,"<b>地下585m</b>。看板に「Where are you?」と書いてある。","e2"],[A,"……知らない。","hero"]],3:[[N,"<b>地下545m</b>。奥から声が響く。「なんにする〜？」","boss"]]},
+ bt:[["ナンデスカ","あら〜いらっしゃい！　What do you want？ When？ Where？ How many？","boss"],[A,"……質問が多すぎて、注文できない。","hero"],["ナンデスカ","ぜんぶ答えられたら、出口を教えてあげるわよ〜！","boss"]],
+ end:[["ナンデスカ","あら〜、全部答えられたのね！　出口は <b>Where</b>？……あっちよ〜。","boss"],[A,"ニコッ。Thank you！","hero"],[N,"迷路の奥に、上へ続くはしごがあった。","none"]]},
+
+{name:"canの溶岩洞",floors:3,ns:3,depth:500,pal:["#5a2a1e","#6b3324","#220d08","#3a160e"],
+ en:["キャンスライム","キャントバット","キャンユーゴーレム"],kinds:[1,2,3],cols:["#ff8a3d","#c0392b","#a0675a"],boss:{name:"デキナイダー",col:"#ff6b4a"},
+ sc:{
+ 1:{t:"canの巻物①",s:"〜できる",b:`<p><b>can＋動詞の原形</b>＝〜できる。</p>
+<div class="eg">I <b>can</b> swim.</div><div class="eg">He <b>can</b> swim.</div>
+<p>主語が he でも <b>s はつけない</b>！<br>✕ He cans swim. ✕ He can swims.</p>`,c:["She can ___ the piano.","can のあとは原形…",["play","plays"]]},
+ 2:{t:"canの巻物②",s:"〜できない",b:`<p><b>can't</b>（cannot）＋原形。</p>
+<div class="eg">I <b>can't</b> cook.</div><div class="eg">Penguins <b>can't</b> fly.</div>
+<p>✕ don't can とは言わない！</p>`,c:["I ___ swim.","「できない」は…",["can't","don't can"]]},
+ 3:{t:"canの巻物③",s:"〜できますか？／〜してくれる？",b:`<p><b>Can</b> を先頭に。</p>
+<div class="eg"><b>Can</b> you ski? ― Yes, I <b>can</b>. / No, I <b>can't</b>.</div>
+<table><tr><td class="k">Can you 〜?</td><td>〜してくれる？</td></tr><tr><td class="k">Can I 〜?</td><td>〜してもいい？</td></tr></table>`,c:["___ you speak English?","can を前に出す…",["Can","Do can"]]}},
+ q:[
+[1,"I can ___ fast.",["run","runs","running"],"私は速く走れる。","can のあとは原形。"],
+[1,"He ___ play the guitar.",["can","cans","is can"],"彼はギターがひける。","can は s がつかない。"],
+[1,"She can ___ English.",["speak","speaks","to speak"],"彼女は英語が話せる。","can＋原形。"],
+[1,"My dog can ___.",["swim","swims","swimming"],"私の犬は泳げる。","can＋原形。"],
+[1,"We can ___ Mt. Fuji from here.",["see","sees","seeing"],"ここから富士山が見える。","can＋原形。"],
+[1,"Ken ___ cook well.",["can","cans","is"],"ケンは料理が上手にできる。","can＋原形。"],
+[2,"I ___ ski.",["can't","don't can","not can"],"私はスキーができない。","できない＝<b>can't</b>。"],
+[2,"He can't ___ this word.",["read","reads","reading"],"彼はこの単語が読めない。","can't＋原形。"],
+[2,"She ___ come today.",["can't","doesn't can","isn't can"],"彼女は今日来られない。","can't＋原形。"],
+[2,"Penguins ___ fly.",["can't","don't can","aren't"],"ペンギンは飛べない。","can't＋fly。"],
+[2,"I cannot ___ it.",["find","finds","finding"],"それが見つからない。","cannot も原形。"],
+[2,"We ___ swim in this river.",["can't","aren't","doesn't"],"この川では泳げない。","can't＋原形。"],
+[3,"___ you swim?",["Can","Do","Are"],"泳げる？","Can を先頭に。"],
+[3,"Can he cook? ― Yes, he ___.",["can","does","is"],"彼は料理できる？―はい。","Yes, he <b>can</b>."],
+[3,"Can you ski? ― No, I ___.",["can't","don't","am not"],"スキーできる？―いいえ。","No, I <b>can't</b>."],
+[3,"Can you ___ me?",["help","helps","helping"],"手伝ってくれる？","Can you 〜?＝〜してくれる？"],
+[3,"___ I use this pen?",["Can","Do","Am"],"このペンを使ってもいい？","Can I 〜?＝〜してもいい？"],
+[3,"Can she ___ Chinese?",["speak","speaks","to speak"],"彼女は中国語を話せる？","Can＋主語＋原形。"]],
+ intro:[[N,"<b>地下500m</b>。足元を、赤い溶岩が流れている。","none"],[A,"あつい……。マスクの中が、サウナ。","hero"],["スライム","I can jump！ I can swim！ I can fire！","e1"],[A,"最後のは、できないでほしい。","hero"],[N,"この階層には<b>canの巻物①〜③</b>が隠されている。","none"]],
+ fl:{2:[[N,"<b>地下460m</b>。「I can't…」と弱気な声がこだまする。","e2"]],3:[[N,"<b>地下420m</b>。溶岩の向こうで、だれかが座りこんでいる。","boss"]]},
+ bt:[["デキナイダー","どうせオレなんか、何もできない……。I can't. I can't. I can't…","boss"],[A,"……わかる。ぼくも英語、できないと思ってた。","hero"],["デキナイダー","……思ってた？","boss"],[A,"ニコッ。でも今は、ちょっとだけ <b>I can</b>。","hero"],["デキナイダー","……な、なら、オレをたおしてみろ！","boss"]],
+ end:[["デキナイダー","オ、オレにも……I can… なにか、できるかな……。","boss"],[A,"Yes, you can.","hero"],[N,"溶岩が冷えて固まり、上へ続く道になった。","none"]]},
+
+{name:"命令文の風穴",floors:3,ns:3,depth:375,pal:["#3a4a3a","#455745","#141c14","#223022"],
+ en:["ゴースライム","ドントバット","レッツゴーレム"],kinds:[1,2,3],cols:["#8fd16a","#4f7f4f","#93a88a"],boss:{name:"メイレイ将軍",col:"#6b8e5a"},
+ sc:{
+ 1:{t:"命令文の巻物①",s:"〜しなさい",b:`<p>主語をとって、<b>動詞の原形から</b>始める。</p>
+<div class="eg"><b>Open</b> the door.　（ドアを開けなさい）</div>
+<p>be動詞の文は <b>Be</b> から！</p><div class="eg"><b>Be</b> quiet.　（静かにしなさい）</div>`,c:["___ your hands.","命令文は動詞の原形から…",["Wash","Washes"]]},
+ 2:{t:"命令文の巻物②",s:"〜してはいけない",b:`<p><b>Don't＋原形</b>。</p>
+<div class="eg"><b>Don't</b> run here.</div><div class="eg"><b>Don't</b> be late.</div>`,c:["___ touch it.","禁止は…",["Don't","Not"]]},
+ 3:{t:"命令文の巻物③",s:"Please と Let's",b:`<table><tr><td class="k">Please＋命令文</td><td>ていねいに「〜してください」</td></tr><tr><td class="k">Let's＋原形</td><td>〜しよう</td></tr></table>
+<div class="eg"><b>Let's</b> play. ― Yes, let's. / No, let's not.</div>`,c:["___ go together.","「〜しよう」は…",["Let's","Please let"]]}},
+ q:[
+[1,"___ the window.",["Open","Opens","Opening"],"窓を開けなさい。","命令文は原形から。"],
+[1,"___ quiet.",["Be","Are","Is"],"静かにしなさい。","be動詞の命令文は <b>Be</b>。"],
+[1,"___ this book.",["Read","Reads","You read"],"この本を読みなさい。","主語をとって原形から。"],
+[1,"Ken, ___ here.",["come","comes","coming"],"ケン、ここに来なさい。","名前のあとも原形。"],
+[1,"___ careful.",["Be","Are","Do"],"気をつけて。","careful は形容詞 → Be careful."],
+[1,"___ your room.",["Clean","Cleans","Cleaning"],"部屋をそうじしなさい。","原形から。"],
+[2,"___ run here.",["Don't","Not","No"],"ここで走ってはいけない。","禁止は <b>Don't</b>＋原形。"],
+[2,"Don't ___ late.",["be","are","is"],"遅れないで。","Don't be 〜."],
+[2,"___ eat in the library.",["Don't","Doesn't","Not"],"図書館で食べないで。","Don't＋原形。"],
+[2,"Don't ___ that.",["touch","touches","touching"],"それにさわらないで。","Don't＋原形。"],
+[2,"Don't ___ afraid.",["be","are","do"],"こわがらないで。","Don't be 〜."],
+[2,"___ use your phone now.",["Don't","Isn't","No"],"今スマホを使わないで。","Don't＋原形。"],
+[3,"___ play soccer.",["Let's","Let","Lets"],"サッカーをしよう。","〜しよう＝<b>Let's</b>＋原形。"],
+[3,"Let's ___ lunch.",["eat","eats","eating"],"お昼を食べよう。","Let's＋原形。"],
+[3,"Let's go. ― Yes, ___.",["let's","I do","you are"],"行こう。―そうしよう。","Yes, <b>let's</b>."],
+[3,"___ sit down.",["Please","Let","Do you"],"どうぞすわってください。","ていねいな命令は Please。"],
+[3,"Please ___ me.",["help","helps","helping"],"手伝ってください。","Please＋原形。"],
+[3,"Let's ___ together.",["study","studies","studying"],"いっしょに勉強しよう。","Let's＋原形。"]],
+ intro:[[N,"<b>地下375m</b>。ゴォォ……と、冷たい風が吹きつける。","none"],["スライム","Stop！ Go！ Sit！ Stand up！","e1"],[A,"命令されてる……。ぼく、命令されるの苦手。","hero"],[N,"この階層には<b>命令文の巻物①〜③</b>が隠されている。","none"]],
+ fl:{2:[[N,"<b>地下335m</b>。「Don't！ Don't！」の声が風にのって響く。","e2"]],3:[[N,"<b>地下295m</b>。風の中心に、ヒゲの将軍が立っている。","boss"]]},
+ bt:[["メイレイ将軍","気をつけーい！　Stand up！ Be quiet！ Don't smile！","boss"],[A,"……ニコッ。","hero"],["メイレイ将軍","笑うなと言っておろう！","boss"],[A,"これは生まれつき。<b>Let's</b> ……勝負しよう。","hero"],["メイレイ将軍","よかろう！　Come on！","boss"]],
+ end:[["メイレイ将軍","む、むう……。Please… go ahead.（どうぞ、行きたまえ）","boss"],[A,"ニコッ。Let's go！","hero"],[N,"風がやみ、上へ吹き上げる気流がアオイを運んでいった。","none"]]},
+
+{name:"進行形のトロッコ坑道",floors:3,ns:3,depth:250,pal:["#4a3a22","#57452a","#1c140a","#2f2312"],
+ en:["ランニングスライム","ドゥーイングバット","トロッコゴーレム"],kinds:[1,2,3],cols:["#f2c14e","#b5651d","#8c7a5b"],boss:{name:"イマヤッテル",col:"#f29e4c"},
+ sc:{
+ 1:{t:"進行形の巻物①",s:"今〜している",b:`<p><b>be動詞（am / is / are）＋動詞ing</b>。</p>
+<div class="eg">I <b>am running</b> now.</div><div class="eg">She <b>is cooking</b>.</div>
+<p>ふだんのこと（I play）と「今まさに」（I am playing）はちがう！</p>`,c:["He is ___ now.","be動詞のあとは ing…",["swimming","swim"]]},
+ 2:{t:"進行形の巻物②",s:"否定文・疑問文",b:`<p>be動詞のルールと<b>同じ</b>！</p>
+<div class="eg">I am <b>not</b> reading.</div><div class="eg"><b>Are</b> you reading? ― Yes, I am.</div><div class="eg"><b>What are you doing?</b>（何してるの？）</div>`,c:["___ you watching TV?","進行形はbe動詞の文…",["Are","Do"]]},
+ 3:{t:"進行形の巻物③",s:"ing のつけ方",b:`<table><tr><td class="k">ふつう</td><td>play → playing</td></tr><tr><td class="k">e で終わる</td><td>make → mak<b>ing</b>（e をとる）</td></tr><tr><td class="k">重ねる</td><td>run → ru<b>nn</b>ing<br>swim → swi<b>mm</b>ing<br>sit → si<b>tt</b>ing</td></tr></table>`,c:["I am ___ a cake.","make は e で終わる…",["making","makeing"]]}},
+ q:[
+[1,"I am ___ now.",["studying","study","studies"],"私は今勉強しています。","be動詞＋<b>ing</b>。"],
+[1,"She ___ cooking now.",["is","are","does"],"彼女は今料理をしている。","she → is＋ing。"],
+[1,"They are ___ soccer.",["playing","play","plays"],"彼らはサッカーをしている。","are＋playing。"],
+[1,"Look! The bird ___ flying.",["is","are","does"],"見て！鳥が飛んでいる。","bird（1羽）→ is。"],
+[1,"We ___ having lunch.",["are","is","am"],"私たちは昼食を食べている。","we → are。"],
+[1,"I ___ TV now.",["am watching","watch","am watch"],"今テレビを見ている。","am＋watching。"],
+[1,"He usually ___ to school.",["walks","is walking","walking"],"彼はふだん歩いて通学する。","「ふだん」は進行形にしない。"],
+[2,"I am ___ sleeping.",["not","don't","no"],"私は寝ていない。","be動詞のあとに not。"],
+[2,"___ you listening?",["Are","Do","Is"],"聞いてる？","be動詞を前に。"],
+[2,"Is he running? ― Yes, he ___.",["is","does","runs"],"彼は走ってる？―はい。","Yes, he <b>is</b>."],
+[2,"What are you ___?",["doing","do","does"],"何をしているの？","What are you <b>doing</b>?"],
+[2,"They ___ playing now.",["aren't","don't","isn't"],"彼らは今遊んでいない。","are not＝aren't。"],
+[2,"Is she reading? ― No, she ___.",["isn't","doesn't","not"],"彼女は読書中？―いいえ。","No, she <b>isn't</b>."],
+[3,"I am ___ a letter.",["writing","writeing","writting"],"手紙を書いている。","write → e をとって writing。"],
+[3,"He is ___ in the pool.",["swimming","swiming","swimeing"],"彼はプールで泳いでいる。","swim → swimming。"],
+[3,"She is ___ dinner.",["making","makeing","makking"],"彼女は夕食を作っている。","make → making。"],
+[3,"The dog is ___ fast.",["running","runing","runeing"],"犬が速く走っている。","run → running。"],
+[3,"We are ___ on the bench.",["sitting","siting","sitteing"],"私たちはベンチにすわっている。","sit → sitting。"],
+[3,"I am ___ a game.",["playing","plaing","playying"],"ゲームをしている。","play → playing。"]],
+ intro:[[N,"<b>地下250m</b>。古いトロッコの線路が、上へ上へと続いている。","none"],[A,"これに乗れば、一気に地上……！？","hero"],["ゴーレム","I am running！ I am running！","e3"],[A,"トロッコを押しながら走ってる……。","hero"],[N,"この階層には<b>進行形の巻物①〜③</b>が隠されている。","none"]],
+ fl:{2:[[N,"<b>地下210m</b>。トロッコが「What are you doing？」とガタガタ鳴る。","e2"]],3:[[N,"<b>地下170m</b>。終点で、だれかが実況している。","boss"]]},
+ bt:[["イマヤッテル","ただいま！　アオイ選手が！　走って<b>います</b>！　I am watching！","boss"],[A,"実況されるの、はずかしい……。","hero"],["イマヤッテル","おっと、アオイ選手、ニコニコして<b>います</b>！　勝負が始まろうとして<b>います</b>！","boss"]],
+ end:[["イマヤッテル","アオイ選手、勝利！　今まさに、地上へ向かって<b>います</b>！","boss"],[N,"トロッコが動き出し、アオイを乗せて坂を駆けのぼった。","none"],[A,"ニコッ。I am going up！","hero"]]},
+
+{name:"過去形の化石層",floors:3,ns:3,depth:125,pal:["#6b5a3e","#7a6848","#2b2416","#3f3522"],
+ en:["プレイドスライム","ウェントバット","ディドゴーレム"],kinds:[4,2,3],cols:["#f0e6c8","#9c7a4b","#c2b08a"],boss:{name:"アノコロ王",col:"#c9a86a"},
+ sc:{
+ 1:{t:"過去形の巻物①",s:"〜した（規則動詞）",b:`<p>動詞に <b>ed</b> をつける。</p>
+<table><tr><td class="k">ふつう</td><td>play → played</td></tr><tr><td class="k">e で終わる</td><td>like → liked（d だけ）</td></tr><tr><td class="k">y→ied</td><td>study → studied</td></tr><tr><td class="k">重ねる</td><td>stop → stopped</td></tr></table>
+<p>目印：yesterday / last 〜 / 〜 ago</p>`,c:["I ___ tennis yesterday.","yesterday は過去…",["played","play"]]},
+ 2:{t:"過去形の巻物②",s:"不規則動詞",b:`<p>ed をつけずに<b>形が変わる</b>動詞もある！</p>
+<table><tr><td class="k">go</td><td>went</td></tr><tr><td class="k">see</td><td>saw</td></tr><tr><td class="k">eat</td><td>ate</td></tr><tr><td class="k">have</td><td>had</td></tr><tr><td class="k">come</td><td>came</td></tr><tr><td class="k">make</td><td>made</td></tr><tr><td class="k">buy</td><td>bought</td></tr></table>`,c:["I ___ to the zoo last Sunday.","go は不規則動詞…",["went","goed"]]},
+ 3:{t:"過去形の巻物③",s:"否定文・疑問文（did）",b:`<p>主語に関係なく <b>did</b> を使う。動詞は<b>原形</b>！</p>
+<div class="eg">I <b>didn't</b> watch TV.</div><div class="eg"><b>Did</b> you go? ― Yes, I <b>did</b>. / No, I <b>didn't</b>.</div>`,c:["___ you watch the game?","過去の疑問文…",["Did","Do"]]}},
+ q:[
+[1,"I ___ soccer yesterday.",["played","play","plays"],"きのうサッカーをした。","yesterday → played。"],
+[1,"She ___ English last night.",["studied","studyed","studies"],"彼女は昨夜英語を勉強した。","study → studied。"],
+[1,"We ___ the movie.",["liked","likeed","likes"],"私たちはその映画が気に入った。","like → liked（d だけ）。"],
+[1,"He ___ his room an hour ago.",["cleaned","clean","cleans"],"彼は1時間前に部屋をそうじした。","ago → 過去形。"],
+[1,"They ___ in Tokyo two years ago.",["lived","live","lives"],"彼らは2年前東京に住んでいた。","live → lived。"],
+[1,"The bus ___ suddenly.",["stopped","stoped","stops"],"バスが急に止まった。","stop → stopped。"],
+[2,"I ___ to the park yesterday.",["went","goed","go"],"きのう公園に行った。","go → <b>went</b>。"],
+[2,"We ___ a big fish.",["saw","seed","see"],"大きな魚を見た。","see → <b>saw</b>。"],
+[2,"He ___ curry for lunch.",["ate","eated","eats"],"彼は昼にカレーを食べた。","eat → <b>ate</b>。"],
+[2,"I ___ a good time.",["had","haved","has"],"楽しい時間を過ごした。","have → <b>had</b>。"],
+[2,"She ___ a new bag last week.",["bought","buyed","buys"],"彼女は先週新しいかばんを買った。","buy → <b>bought</b>。"],
+[2,"Ken ___ home at six.",["came","comed","comes"],"ケンは6時に帰ってきた。","come → <b>came</b>。"],
+[2,"My mother ___ a cake.",["made","maked","makes"],"母がケーキを作った。","make → <b>made</b>。"],
+[3,"I ___ watch TV last night.",["didn't","don't","wasn't"],"昨夜テレビを見なかった。","過去の否定は <b>didn't</b>＋原形。"],
+[3,"He didn't ___ breakfast.",["eat","ate","eats"],"彼は朝食を食べなかった。","didn't のあとは原形。"],
+[3,"___ you go to school yesterday?",["Did","Do","Were"],"きのう学校に行った？","過去の疑問文は <b>Did</b>。"],
+[3,"Did she call you? ― Yes, she ___.",["did","does","called"],"彼女から電話あった？―はい。","Yes, she <b>did</b>."],
+[3,"Did you ___ the news?",["see","saw","seen"],"そのニュース見た？","Did＋原形。"],
+[3,"What did you ___ yesterday?",["do","did","done"],"きのう何をした？","did＋原形 do。"]],
+ intro:[[N,"<b>地下125m</b>。壁に、大昔の生き物の化石がうまっている。","none"],[A,"……地上の光が、ちょっとだけ見える気がする。","hero"],["ゴースト","I played… I went… I was young…","e1"],[A,"思い出話がとまらない化石たちだ。","hero"],[N,"この階層には<b>過去形の巻物①〜③</b>が隠されている。","none"]],
+ fl:{2:[[N,"<b>地下85m</b>。化石が「I ate… I saw…」とつぶやく。","e2"]],3:[[N,"<b>地下45m</b>。光の手前に、大きな化石の王が立ちはだかる。","boss"]]},
+ bt:[["アノコロ王","わしの若いころはのう……英語なんか <b>didn't</b> study！　それでも <b>lived</b> happily じゃ！","boss"],[A,"……それ、過去形ちゃんと使えてる。","hero"],["アノコロ王","む！？　……おぬし、ここまで <b>came</b> のか。ならば最後の勝負じゃ！","boss"]],
+ end:[["アノコロ王","ふぉふぉ……。おぬしは、<b>過去</b>ではなく<b>未来</b>へ行くがよい。","boss"],
+[N,"天井の岩がくずれ、まぶしい光が差しこんだ。","none"],
+[A,"……地上だ！","hero"],
+[N,"穴から顔を出すと、そこは<b>福岡工業大学のキャンパス</b>の植えこみの中だった。","none"],
+["学生","うわっ！　だれ！？　Who are you！？","none"],
+[A,"ニコッ。<b>I am Aoi.</b> I <b>like</b> games. I <b>can</b> walk a long way. I <b>walked</b> from the bottom of the earth.","hero"],
+["学生","……ちょっと何言ってるかわからないけど、英語うまいね。","none"],
+[A,"ところで、入学式は……？","hero"],
+["学生","入学式？　とっくに終わったよ。<b>もう7月</b>だけど？","none"],
+[A,"……え。","hero"],
+[PH,"『You have arrived.　現在 <b>7月</b>』","phone"],
+[N,"地上に出るまで、3か月。<br>アオイは、浦島太郎になっていた――。<br><br><b>第1部　地底脱出編　完</b><br><small>（第2部「浦島アオイ編」へ つづく）</small>","none"]]}
+];
+
+CH.forEach(c=>c.part=1);
+const CAMPUS=["#5d6470","#68707d","#262a31","#363c46"];
+CH.push(
+{part:2,name:"未来の時計台",place:"時計台",floors:3,ns:3,pal:["#5a5f6e","#666c7c","#22252d","#33374a"],
+ en:["ウィルスライム","ゴーイングバット","ウォントゴーレム"],kinds:[1,2,3],cols:["#7fb2ff","#5a7bd8","#a3b0c8"],boss:{name:"ミテイダー",col:"#8ea6ff"},
+ sc:{
+ 1:{t:"未来の巻物①",s:"will＋原形（〜するだろう・〜します）",b:`<p>未来のことは <b>will＋動詞の原形</b>。</p>
+<div class="eg">I <b>will</b> call you.（電話するね）</div><div class="eg">It <b>will</b> rain tomorrow.（明日は雨だろう）</div>
+<p>主語が he でも will のあとは<b>原形</b>。<br>I will → <b>I'll</b>（短縮形）</p>`,c:["It will ___ tomorrow.","will のあとは原形…",["rain","rains"]]},
+ 2:{t:"未来の巻物②",s:"be going to＋原形（〜するつもり）",b:`<p>前から決めている予定は <b>be going to＋原形</b>。</p>
+<div class="eg">I <b>am going to</b> visit Kyoto.</div>
+<p>be動詞は主語に合わせる（am / is / are）。</p>`,c:["She ___ going to study.","she だから…",["is","are"]]},
+ 3:{t:"未来の巻物③",s:"否定文・疑問文",b:`<table><tr><td class="k">will の否定</td><td>will not＝<b>won't</b></td></tr><tr><td class="k">will の疑問</td><td><b>Will</b> you 〜? ― Yes, I will.</td></tr><tr><td class="k">going to の疑問</td><td><b>Are</b> you going to 〜? ― Yes, I am.</td></tr></table>
+<div class="eg"><b>Will you</b> help me?（手伝ってくれる？）</div>`,c:["___ you help me?","will を前に出す…",["Will","Do"]]}},
+ q:[
+[1,"I ___ call you tonight.",["will","am","was"],"今夜電話するね。","未来は <b>will</b>＋原形。"],
+[1,"It will ___ tomorrow.",["rain","rains","rained"],"明日は雨が降るだろう。","will のあとは原形。"],
+[1,"He will ___ fifteen next month.",["be","is","are"],"彼は来月15歳になる。","will のあとの be動詞は <b>be</b>。"],
+[1,"I'll ___ you later.",["see","sees","saw"],"またあとでね。","I'll＝I will。"],
+[1,"She ___ come soon.",["will","wills","is"],"彼女はすぐ来るだろう。","will に s はつかない。"],
+[1,"We will ___ the game.",["win","wins","won"],"私たちは試合に勝つだろう。","will＋原形。"],
+[2,"I am going ___ visit Kyoto.",["to","for","will"],"京都を訪れるつもりだ。","be going <b>to</b>＋原形。"],
+[2,"She ___ going to study.",["is","are","am"],"彼女は勉強するつもりだ。","she → is going to。"],
+[2,"They are going to ___ a party.",["have","has","having"],"彼らはパーティーを開くつもりだ。","to のあとは原形。"],
+[2,"We ___ going to play tennis.",["are","is","am"],"私たちはテニスをするつもりだ。","we → are。"],
+[2,"I'm going to ___ a new bike.",["buy","buys","bought"],"新しい自転車を買うつもりだ。","to＋原形。"],
+[2,"He is going to ___ a doctor.",["be","is","being"],"彼は医者になるつもりだ。","to be。"],
+[3,"I ___ go out today.",["won't","don't will","will no"],"今日は出かけない。","will not＝<b>won't</b>。"],
+[3,"___ you help me?",["Will","Do","Are"],"手伝ってくれる？","Will you 〜?"],
+[3,"Will it rain? ― Yes, it ___.",["will","does","is"],"雨降る？―はい。","Yes, it <b>will</b>."],
+[3,"Are you going to swim? ― No, I'm ___.",["not","won't","don't"],"泳ぐつもり？―いいえ。","No, I'm <b>not</b>."],
+[3,"What are you going to ___?",["do","did","doing"],"何をするつもり？","to＋原形。"],
+[3,"She is ___ going to come.",["not","no","won't"],"彼女は来るつもりはない。","is not going to。"]],
+ intro:[[N,"<b>第2部　浦島アオイ編</b><br><br>7月。キャンパスは、セミの声でいっぱいだった。","none"],[A,"ニコッ。……3か月ぶりの地上。まぶしい。","hero"],["学生","あ、植えこみの人！　学生課の人がさがしてたよ。「アオイくん、単位がやばい」って。","none"],[A,"……単位？","hero"],[PH,"『Warning：前期の単位　<b>0</b>』","phone"],[A,"ゼロ！？","hero"],[N,"しかもキャンパスの建物は、なぜか<b>ダンジョン化</b>していた。","none"],["？？？","前期の単位がほしければ、各建物にある<b>中2文法の巻物</b>を集めることだ……","shadow"],[N,"最初のダンジョンは<b>時計台</b>。針が止まったままだ。","none"],["スライム","I will！ I will！ ……いつかやる！","e1"],[A,"いつかって、いつ。","hero"]],
+ fl:{2:[[N,"<b>時計台 2F</b>。「I'm going to…」と言ったきり動かない歯車コウモリ。","e2"]],3:[[N,"<b>時計台 最上階</b>。真っ白な予定表を持った男が立っている。","boss"]]},
+ bt:[["ミテイダー","予定？　未定！　明日のことは明日のぼくが考える！","boss"],[A,"それ、ぼくがこの3か月ずっと言ってたやつ。","hero"],["ミテイダー","だったら仲間だな！　……え、ちがうの？","boss"],[A,"ニコッ。<b>I will</b> get my credits back.（単位を取り返す）","hero"]],
+ end:[["ミテイダー","よ、予定……立ててみようかな。I am going to……がんばる。","boss"],[N,"時計台の針が、カチリと動き出した。","none"],[A,"ニコッ。次は学食。I'm going to eat lunch.","hero"]]},
+
+{part:2,name:"学食の迷宮",place:"学食",floors:3,ns:3,pal:["#6b5a48","#776553","#2a221a","#3d3227"],
+ en:["カレースライム","ゼアバット","メニューゴーレム"],kinds:[1,2,3],cols:["#e8a33d","#d0643a","#b89b7a"],boss:{name:"ゼアリズ料理長",col:"#f2f2f2"},
+ sc:{
+ 1:{t:"There is の巻物①",s:"〜がある・〜がいる",b:`<table><tr><td class="k">1つ</td><td><b>There is</b> 〜＋場所</td></tr><tr><td class="k">2つ以上</td><td><b>There are</b> 〜＋場所</td></tr></table>
+<div class="eg"><b>There is</b> a cat under the table.</div><div class="eg"><b>There are</b> two pens on the desk.</div>`,c:["There ___ three apples.","3つだから…",["are","is"]]},
+ 2:{t:"There is の巻物②",s:"否定文・疑問文",b:`<div class="eg">There <b>isn't</b> a TV. / There <b>aren't</b> any cats.</div>
+<div class="eg"><b>Is there</b> a bank near here?<br>― Yes, there <b>is</b>. / No, there <b>isn't</b>.</div>`,c:["___ there a bank near here?","be動詞を前に…",["Is","Does"]]},
+ 3:{t:"There is の巻物③",s:"場所のことばと How many",b:`<table><tr><td class="k">in</td><td>〜の中に</td></tr><tr><td class="k">on</td><td>〜の上に（くっついて）</td></tr><tr><td class="k">under</td><td>〜の下に</td></tr><tr><td class="k">near</td><td>〜の近くに</td></tr></table>
+<div class="eg"><b>How many</b> books <b>are there</b>?</div>`,c:["There is a ball ___ the box.（箱の中）","「中に」は…",["in","on"]]}},
+ q:[
+[1,"There ___ a cat on the bed.",["is","are","am"],"ベッドの上にネコがいる。","1ぴき → <b>There is</b>。"],
+[1,"There ___ two cups on the table.",["are","is","be"],"テーブルにカップが2つある。","2つ → <b>There are</b>。"],
+[1,"There is ___ apple in the box.",["an","two","many"],"箱にりんごが1つある。","There is のあとは1つ。"],
+[1,"There are many ___ in the park.",["children","child","a child"],"公園に子どもがたくさんいる。","There are＋複数形。"],
+[1,"There ___ some milk in the glass.",["is","are","be"],"コップに牛乳が少し入っている。","milk は数えない → is。"],
+[1,"There ___ a lot of people here.",["are","is","am"],"ここには人がたくさんいる。","people は複数 → are。"],
+[2,"There ___ any students in the room.",["aren't","isn't","don't"],"部屋に生徒はいない。","複数 → aren't。"],
+[2,"___ there a hospital near here?",["Is","Are","Does"],"この近くに病院はある？","1つ → Is there 〜?"],
+[2,"Is there a pen? ― Yes, there ___.",["is","are","does"],"ペンある？―はい。","Yes, there <b>is</b>."],
+[2,"Are there any cats? ― No, there ___.",["aren't","isn't","don't"],"ネコいる？―いいえ。","No, there <b>aren't</b>."],
+[2,"There ___ a TV in my room.",["isn't","aren't","don't"],"私の部屋にテレビはない。","1台 → isn't。"],
+[2,"___ there any seats?",["Are","Is","Do"],"席はある？","seats は複数 → Are there。"],
+[3,"How many books ___ there?",["are","is","do"],"本は何冊ある？","How many 〜 are there?"],
+[3,"There is a cat ___ the chair.",["under","in","at"],"いすの下にネコがいる。","下＝<b>under</b>。"],
+[3,"The pen is ___ the desk.",["on","in","under"],"ペンは机の上にある。","上に接して＝<b>on</b>。"],
+[3,"There is a park ___ my house.",["near","on","in"],"家の近くに公園がある。","近く＝<b>near</b>。"],
+[3,"How many people are there? ― There ___ five.",["are","is","be"],"何人いる？―5人。","複数 → are。"],
+[3,"My bag is ___ the box.",["in","on","under"],"かばんは箱の中にある。","中＝<b>in</b>。"]],
+ intro:[[N,"<b>学食</b>。メニュー表はあるのに、なぜか席が見つからない。","none"],["スライム","There is curry！ There are noodles！","e1"],[A,"おなかすいた……。","hero"],[N,"この建物には<b>There is の巻物①〜③</b>が隠されている。","none"]],
+ fl:{2:[[N,"<b>学食 2F</b>。「Is there a seat?」と聞いても、だれも答えない。","e2"]],3:[[N,"<b>学食 奥の厨房</b>。大鍋をかきまぜる影が。","boss"]]},
+ bt:[["ゼアリズ料理長","There is <b>no seat</b> for you！　席がほしけりゃ、勝負だよ！","boss"],[A,"There is a seat… あそこに。","hero"],["ゼアリズ料理長","……あ、ほんとだ。でも勝負はするよ！","boss"]],
+ end:[["ゼアリズ料理長","負けたよ。ほら、There is a special lunch for you.","boss"],[A,"ニコッ。いただきます。","hero"],[N,"おなかいっぱいになったアオイは、実験棟へ向かった。","none"]]},
+
+{part:2,name:"実験棟の工場",place:"実験棟",floors:3,ns:3,pal:["#4b5560","#56616d","#1b2026","#2a323b"],
+ en:["マストロボ","ドントハフバット","シュッドゴーレム"],kinds:[3,2,3],cols:["#9fb8cc","#6d7f99","#c7a75e"],boss:{name:"マストマシン",col:"#9aa7b5"},
+ sc:{
+ 1:{t:"助動詞の巻物①",s:"must / have to（〜しなければならない）",b:`<div class="eg">You <b>must</b> do your homework.</div><div class="eg">I <b>have to</b> get up early.</div>
+<p>he / she のときは <b>has to</b>。どちらもあとは<b>原形</b>。</p>`,c:["I ___ to go home.","「〜しなければならない」の to つき…",["have","must"]]},
+ 2:{t:"助動詞の巻物②",s:"must not と don't have to",b:`<table><tr><td class="k">must not</td><td>〜しては<b>いけない</b>（禁止）</td></tr><tr><td class="k">don't have to</td><td>〜しなくて<b>よい</b></td></tr></table>
+<p>意味が全然ちがうので注意！</p><div class="eg">Do I have to 〜? ― No, you don't have to.</div>`,c:["You ___ run here.（走ってはいけない）","禁止は…",["mustn't","don't have to"]]},
+ 3:{t:"助動詞の巻物③",s:"should / may / Shall I / Will you",b:`<table><tr><td class="k">should</td><td>〜すべき</td></tr><tr><td class="k">may</td><td>〜してもよい／〜かもしれない</td></tr><tr><td class="k">Shall I 〜?</td><td>〜しましょうか</td></tr><tr><td class="k">Will you 〜?</td><td>〜してくれますか</td></tr></table>`,c:["___ I open the window?（開けましょうか）","申し出は…",["Shall","Will"]]}},
+ q:[
+[1,"You ___ do your homework.",["must","musts","are"],"宿題をしなければならない。","must＋原形。"],
+[1,"I have ___ get up early.",["to","for","must"],"早起きしなければならない。","have <b>to</b>＋原形。"],
+[1,"He ___ to study hard.",["has","have","must"],"彼は一生けんめい勉強しなければならない。","he → <b>has to</b>。"],
+[1,"We must ___ quiet here.",["be","are","is"],"ここでは静かにしなければならない。","must be。"],
+[1,"She must ___ home by six.",["come","comes","came"],"彼女は6時までに帰らなければならない。","must＋原形。"],
+[1,"They have to ___ the bus.",["take","takes","took"],"彼らはバスに乗らなければならない。","to＋原形。"],
+[2,"You ___ swim in this river.",["mustn't","don't have to","must"],"この川で泳いではいけない。","禁止＝<b>must not</b>。"],
+[2,"You don't ___ to hurry.",["have","must","has"],"急ぐ必要はない。","don't have to＝しなくてよい。"],
+[2,"You must not ___ late.",["be","are","is"],"遅れてはいけない。","must not be。"],
+[2,"He doesn't have to ___ today.",["work","works","working"],"彼は今日働かなくてよい。","to＋原形。"],
+[2,"___ I have to go?",["Do","Must","Am"],"行かなければいけませんか？","have to の疑問文は Do。"],
+[2,"Do I have to come? ― No, you ___.",["don't have to","mustn't","must"],"来なきゃだめ？―いいえ。","No, you <b>don't have to</b>."],
+[3,"You ___ see a doctor.",["should","shall","are"],"医者にみてもらうべきだ。","〜すべき＝<b>should</b>。"],
+[3,"___ I use your pen? ― Sure.",["May","Must","Shall"],"ペンを使ってもいい？―どうぞ。","許可＝May I 〜?"],
+[3,"___ I open the window?",["Shall","Will","Must"],"窓を開けましょうか？","申し出＝Shall I 〜?"],
+[3,"___ you help me?",["Will","Shall","May"],"手伝ってくれますか？","依頼＝Will you 〜?"],
+[3,"It may ___ tonight.",["rain","rains","rained"],"今夜は雨が降るかもしれない。","may＝かもしれない。"],
+[3,"You should ___ more water.",["drink","drinks","drank"],"もっと水を飲むべきだ。","should＋原形。"]],
+ intro:[[N,"<b>実験棟</b>。ロボットたちが「Must！ Must！」と行進している。","e1"],[A,"工業大学っぽい……。","hero"],[N,"この建物には<b>助動詞の巻物①〜③</b>が隠されている。","none"]],
+ fl:{2:[[N,"<b>実験棟 2F</b>。「You don't have to…」とささやく、やる気のないロボット。","e2"]],3:[[N,"<b>実験棟 最上階</b>。巨大な命令ロボがアオイを見下ろす。","boss"]]},
+ bt:[["マストマシン","ピピッ。学生ハ　単位ヲ　取ラナケレバ　ナラナイ。You <b>MUST</b>！","boss"],[A,"それは知ってる。だから来た。","hero"],["マストマシン","……ピ？　ナラバ　試験開始。","boss"]],
+ end:[["マストマシン","ピピ……You <b>should</b>… がんばル　ベキ。","boss"],[A,"ニコッ。I will.","hero"],[N,"実験棟の扉が開き、渡り廊下へと続いていた。","none"]]},
+
+{part:2,name:"つなぐ渡り廊下",place:"渡り廊下",floors:3,ns:3,pal:["#56614f","#626e5a","#1f241b","#2f3629"],
+ en:["ホエンスライム","ビコーズバット","ザットゴーレム"],kinds:[1,2,3],cols:["#9be07a","#5f9c4f","#a9b88f"],boss:{name:"キリハナス",col:"#d9d9d9"},
+ sc:{
+ 1:{t:"接続詞の巻物①",s:"when（〜とき）／ if（もし〜なら）",b:`<div class="eg"><b>When</b> I was young, I lived in Osaka.</div><div class="eg"><b>If</b> you are free, call me.</div>
+<p>注意：if の中は、未来のことでも<b>現在形</b>！<br>If it <b>is</b> sunny tomorrow, let's go.</p>`,c:["___ it rains, I will stay home.","「もし」は…",["If","Because"]]},
+ 2:{t:"接続詞の巻物②",s:"because（理由）／ so（結果）",b:`<div class="eg">I stayed home <b>because</b> I was sick.</div><div class="eg">I was sick, <b>so</b> I stayed home.</div>
+<p>Why 〜? と聞かれたら <b>Because 〜.</b> で答える。</p>`,c:["I was tired, ___ I went to bed.","つかれた → だから寝た…",["so","because"]]},
+ 3:{t:"接続詞の巻物③",s:"that（〜ということ）",b:`<div class="eg">I think <b>that</b> he is kind.</div><div class="eg">I know <b>that</b> you can do it.</div>
+<p>that のあとは<b>主語＋動詞</b>。that は省略してもOK。</p>`,c:["I think ___ English is fun.","「〜ということ」…",["that","what"]]}},
+ q:[
+[1,"___ I was young, I lived in Osaka.",["When","If","So"],"若いころ、大阪に住んでいた。","〜とき＝<b>When</b>。"],
+[1,"___ you are free, call me.",["If","So","But"],"もしひまなら電話して。","もし＝<b>If</b>。"],
+[1,"If it ___ sunny tomorrow, let's go.",["is","will be","was"],"明日晴れたら行こう。","if の中は未来でも現在形。"],
+[1,"I was reading ___ he came.",["when","because","so"],"彼が来たとき、本を読んでいた。","when＝〜とき。"],
+[1,"I will help you if you ___ busy.",["are","will be","were"],"いそがしいなら手伝うよ。","if の中は現在形。"],
+[1,"Call me ___ you get home.",["when","so","but"],"家に着いたら電話して。","when。"],
+[2,"I like him ___ he is kind.",["because","so","if"],"彼はやさしいから好きだ。","理由＝<b>because</b>。"],
+[2,"It was cold, ___ I wore a coat.",["so","because","if"],"寒かったのでコートを着た。","結果＝<b>so</b>。"],
+[2,"I stayed home ___ I was sick.",["because","so","when"],"病気だったので家にいた。","because＋理由。"],
+[2,"I was hungry, ___ I ate a lot.",["so","because","that"],"おなかがすいていたので、たくさん食べた。","so＋結果。"],
+[2,"Why were you late? ― ___ I missed the bus.",["Because","So","If"],"なぜ遅れたの？―バスに乗り遅れたから。","Why には Because。"],
+[2,"He studied hard, ___ he passed the test.",["so","because","when"],"一生けんめい勉強したので合格した。","so。"],
+[3,"I think ___ he is right.",["that","what","so"],"彼は正しいと思う。","I think <b>that</b> 〜。"],
+[3,"I know that she ___ kind.",["is","be","being"],"彼女がやさしいことを知っている。","that のあとは主語＋動詞。"],
+[3,"I hope ___ you like it.",["that","what","if"],"気に入ってくれるといいな。","hope that 〜。"],
+[3,"I don't think he ___ come.",["will","wills","to"],"彼は来ないと思う。","that が省略されている。"],
+[3,"Do you think ___ it will rain?",["that","what","when"],"雨が降ると思う？","think that。"],
+[3,"I believe ___ you can do it.",["that","what","when"],"きみならできると信じている。","believe that 〜。"]],
+ intro:[[N,"<b>渡り廊下</b>。建物と建物を、長い廊下がつないでいる。","none"],["コウモリ","When？ If？ Because？ ……つなげ、つなげ！","e2"],[A,"言葉と言葉をつなぐ廊下ってこと？","hero"],[N,"ここには<b>接続詞の巻物①〜③</b>が隠されている。","none"]],
+ fl:{2:[[N,"<b>渡り廊下 2F</b>。「…so…so…」と眠そうな声。","e2"]],3:[[N,"<b>渡り廊下の終点</b>。言葉をバラバラに切る、ハサミの怪人が待つ。","boss"]]},
+ bt:[["キリハナス","チョキン！　文と文は、つなげさせない！　I was hungry. I ate. ……ほら、ブツ切りだ！","boss"],[A,"I was hungry, <b>so</b> I ate.","hero"],["キリハナス","つ、つなげた！？　勝負だ！","boss"]],
+ end:[["キリハナス","負けた……。I lost <b>because</b> you are strong.","boss"],[A,"ニコッ。I think <b>that</b> we can be friends.","hero"],[N,"廊下がつながり、図書館の入り口が見えた。","none"]]},
+
+{part:2,name:"なんのための図書館",place:"図書館",floors:3,ns:3,pal:["#5a4636","#665142","#231a13","#35281d"],
+ en:["トゥースライム","ホワイバット","ブックゴーレム"],kinds:[4,2,3],cols:["#f5edd6","#8a5a3b","#a2774f"],boss:{name:"ナンノタメ司書",col:"#b07ad1"},
+ sc:{
+ 1:{t:"不定詞の巻物①",s:"to＋原形＝〜すること",b:`<div class="eg">I want <b>to go</b> to Hawaii.（行くこと → 行きたい）</div><div class="eg">My dream is <b>to be</b> a teacher.</div>
+<table><tr><td class="k">want to</td><td>〜したい</td></tr><tr><td class="k">like to</td><td>〜するのが好き</td></tr><tr><td class="k">start to</td><td>〜し始める</td></tr><tr><td class="k">decide to</td><td>〜することに決める</td></tr></table>`,c:["I want ___ a doctor.","「〜になりたい」…",["to be","be"]]},
+ 2:{t:"不定詞の巻物②",s:"〜するために／〜して",b:`<div class="eg">I went to the library <b>to study</b>.（勉強するために）</div><div class="eg">I'm glad <b>to see</b> you.（会えて）</div>
+<p>Why 〜? には <b>To 〜.</b> で答えてもOK。</p>`,c:["I went to the park ___ play tennis.","「〜するために」…",["to","for"]]},
+ 3:{t:"不定詞の巻物③",s:"〜するための・〜すべき",b:`<div class="eg">something <b>to drink</b>（飲むためのもの＝飲み物）</div><div class="eg">a lot of homework <b>to do</b>（やるべき宿題）</div><div class="eg">It's time <b>to go</b>.（行く時間だ）</div>`,c:["I want something ___ drink.","「飲むための何か」…",["to","for"]]}},
+ q:[
+[1,"I want ___ to Hawaii.",["to go","go","going to"],"ハワイに行きたい。","want <b>to</b>＋原形。"],
+[1,"She likes ___ pictures.",["to draw","draw","draws"],"彼女は絵をかくのが好きだ。","like to＋原形。"],
+[1,"My dream is ___ a teacher.",["to be","be","is"],"私の夢は先生になることだ。","to be＝〜になること。"],
+[1,"He started ___ English.",["to study","study","studies"],"彼は英語を勉強し始めた。","start to＋原形。"],
+[1,"I need ___ some water.",["to drink","drink","drinks"],"水を飲む必要がある。","need to＋原形。"],
+[1,"We decided ___ the bus.",["to take","take","took"],"バスに乗ることに決めた。","decide to＋原形。"],
+[2,"I went to the library ___ study.",["to","for","and to"],"勉強するために図書館に行った。","目的＝<b>to</b>＋原形。"],
+[2,"I'm glad ___ you.",["to see","see","seeing"],"あなたに会えてうれしい。","感情の理由も to。"],
+[2,"Why did you go there? ― ___ buy a book.",["To","For","Because"],"なぜそこへ？―本を買うため。","To＋原形で答えられる。"],
+[2,"She got up early ___ make lunch.",["to","for","so"],"彼女は昼食を作るために早起きした。","目的の to。"],
+[2,"I was surprised ___ the news.",["to hear","hear","heard"],"その知らせを聞いておどろいた。","surprised to＋原形。"],
+[2,"He came to Japan ___ learn judo.",["to","for","at"],"彼は柔道を学ぶために来日した。","目的の to。"],
+[3,"I want something ___.",["to drink","drink","drinking"],"何か飲み物がほしい。","something to drink。"],
+[3,"I have a lot of homework ___.",["to do","do","doing"],"やるべき宿題がたくさんある。","homework to do。"],
+[3,"It's time ___ to bed.",["to go","go","going"],"寝る時間だ。","time to＋原形。"],
+[3,"Kyoto has many places ___.",["to visit","visit","visits"],"京都には訪れるべき場所がたくさんある。","places to visit。"],
+[3,"Do you have anything ___ eat?",["to","for","and"],"何か食べるものある？","anything to eat。"],
+[3,"I have no time ___ TV.",["to watch","watch","watches"],"テレビを見る時間がない。","time to watch。"]],
+ intro:[[N,"<b>図書館</b>。本棚が迷路のように並び、ページがひらひら舞っている。","none"],["ゴースト","To read… to learn… to sleep…","e1"],[A,"最後のはわかる。図書館、ねむくなる。","hero"],[N,"ここには<b>不定詞の巻物①〜③</b>が隠されている。","none"]],
+ fl:{2:[[N,"<b>図書館 2F</b>。「なんのために？」と本がささやく。","e2"]],3:[[N,"<b>図書館 最上階</b>。分厚い本を抱えた司書が待っている。","boss"]]},
+ bt:[["ナンノタメ司書","しーっ。……あなたは<b>なんのために</b>ここへ？","boss"],[A,"……単位を取るため。<b>To</b> get my credits.","hero"],["ナンノタメ司書","正直ですね。では、それを証明してもらいましょう。","boss"]],
+ end:[["ナンノタメ司書","よろしい。読むべき本は、まだまだあります。<b>books to read</b>……ね。","boss"],[A,"ニコッ。……また今度。","hero"],[N,"図書館を出ると、にぎやかな声が聞こえてきた。サークル棟だ。","none"]]},
+
+{part:2,name:"勧誘地獄のサークル棟",place:"サークル棟",floors:3,ns:3,pal:["#5c4b5e","#6a576c","#231b24","#352a37"],
+ en:["ダンシングスライム","ストップバット","ハウアバウトゴーレム"],kinds:[1,2,3],cols:["#ff8fc7","#c75aa0","#b48fb8"],boss:{name:"カンユウ部長",col:"#ff6fa8"},
+ sc:{
+ 1:{t:"動名詞の巻物①",s:"〜すること（ing）",b:`<p>動詞の ing 形は「〜すること」（<b>動名詞</b>）にもなる。</p>
+<table><tr><td class="k">enjoy 〜ing</td><td>〜して楽しむ</td></tr><tr><td class="k">finish 〜ing</td><td>〜し終える</td></tr><tr><td class="k">stop 〜ing</td><td>〜するのをやめる</td></tr></table>`,c:["I enjoyed ___ soccer.","enjoy のあとは…",["playing","to play"]]},
+ 2:{t:"動名詞の巻物②",s:"主語・補語・前置詞のあと",b:`<div class="eg"><b>Swimming</b> is fun.（泳ぐことは楽しい）</div><div class="eg">My hobby is <b>taking</b> pictures.</div><div class="eg">He is good at <b>singing</b>.</div>
+<p>前置詞（at, for, about など）のあとは <b>ing</b>！</p>`,c:["___ is my hobby.","「料理すること」…",["Cooking","Cook"]]},
+ 3:{t:"動名詞の巻物③",s:"to と ing の使い分け",b:`<table><tr><td class="k">to だけ</td><td>want, hope, decide</td></tr><tr><td class="k">ing だけ</td><td>enjoy, finish, stop</td></tr><tr><td class="k">どちらもOK</td><td>like, start, begin</td></tr></table>
+<div class="eg">How about <b>having</b> lunch?（〜はどう？）</div>`,c:["I finished ___ my homework.","finish は ing だけ…",["doing","to do"]]}},
+ q:[
+[1,"I enjoy ___ to music.",["listening","listen","to listen"],"音楽を聞くのを楽しむ。","enjoy＋<b>ing</b>。"],
+[1,"He finished ___ the book.",["reading","to read","read"],"彼はその本を読み終えた。","finish＋ing。"],
+[1,"Stop ___, please.",["talking","to talk","talk"],"おしゃべりをやめてください。","stop＋ing。"],
+[1,"We enjoyed ___ in the sea.",["swimming","to swim","swim"],"海で泳ぐのを楽しんだ。","enjoy＋ing。"],
+[1,"She finished ___ dinner.",["cooking","to cook","cook"],"彼女は夕食を作り終えた。","finish＋ing。"],
+[1,"They enjoyed ___ with each other.",["talking","to talk","talk"],"彼らはおしゃべりを楽しんだ。","enjoy＋ing。"],
+[2,"___ is fun.",["Swimming","Swim","Swims"],"泳ぐことは楽しい。","動名詞は主語になれる。"],
+[2,"My hobby is ___ pictures.",["taking","take","took"],"私の趣味は写真をとることだ。","is＋ing＝〜すること。"],
+[2,"I like ___ comics.",["reading","read","reads"],"まんがを読むのが好きだ。","like＋ing。"],
+[2,"He is good at ___.",["singing","sing","to sing"],"彼は歌うのが得意だ。","at のあとは ing。"],
+[2,"___ English is interesting.",["Learning","Learn","Learns"],"英語を学ぶことはおもしろい。","主語の動名詞。"],
+[2,"Thank you for ___ me.",["helping","help","to help"],"手伝ってくれてありがとう。","for のあとは ing。"],
+[3,"I want ___ a new phone.",["to buy","buying","buy"],"新しいスマホを買いたい。","want は <b>to</b>。"],
+[3,"I enjoyed ___ the movie.",["watching","to watch","watch"],"映画を見て楽しんだ。","enjoy は <b>ing</b>。"],
+[3,"How about ___ lunch together?",["having","to have","have"],"いっしょにお昼はどう？","How about＋ing。"],
+[3,"He decided ___ abroad.",["to study","studying","study"],"彼は留学することに決めた。","decide は to。"],
+[3,"It started ___.",["raining","rained","rains"],"雨が降り始めた。","start は to も ing もOK。"],
+[3,"I hope ___ you again.",["to see","seeing","see"],"また会いたい。","hope は to。"]],
+ intro:[[N,"<b>サークル棟</b>。あちこちから勧誘の声が飛んでくる。","none"],["スライム","Dancing！ Singing！ Running！ 入部しよう！","e1"],[A,"ぜんぶ「ing」……。ぼくは、ゲームするのが好き。<b>Playing games</b>。","hero"],[N,"ここには<b>動名詞の巻物①〜③</b>が隠されている。","none"]],
+ fl:{2:[[N,"<b>サークル棟 2F</b>。「Stop running！」と叫ぶ風紀委員コウモリ。","e2"]],3:[[N,"<b>サークル棟 屋上</b>。勧誘ビラを100枚持った部長が待つ。","boss"]]},
+ bt:[["カンユウ部長","キミ！　Do you enjoy <b>running</b>？　<b>Dancing</b>？　ぜひうちのサークルへ！","boss"],[A,"ぼくが enjoy してるのは、<b>sleeping</b>。","hero"],["カンユウ部長","ならば勝負だ！　勝ったら入部ね！","boss"]],
+ end:[["カンユウ部長","くっ……。Thank you for <b>playing</b> with me.","boss"],[A,"ニコッ。入部は、しません。","hero"],[N,"ちょうどその日は、学園祭の前日だった。","none"]]},
+
+{part:2,name:"学園祭のコロシアム",place:"コロシアム",floors:3,ns:3,pal:["#6b4a3a","#785546","#2a1b14","#3e281e"],
+ en:["ビガースライム","ベストバット","モアゴーレム"],kinds:[1,2,3],cols:["#ff9b4a","#e0503c","#d9b45a"],boss:{name:"モアザン",col:"#ffcf3f"},
+ sc:{
+ 1:{t:"比較の巻物①",s:"比較級（〜より…）",b:`<p><b>形容詞＋er＋than</b>。</p><div class="eg">I am <b>taller than</b> my brother.</div>
+<table><tr><td class="k">ふつう</td><td>tall → taller</td></tr><tr><td class="k">重ねる</td><td>big → bigger, hot → hotter</td></tr><tr><td class="k">y→ier</td><td>easy → easier</td></tr></table>`,c:["Ken is ___ than Tom.","than があるから…",["taller","tall"]]},
+ 2:{t:"比較の巻物②",s:"最上級（いちばん…）",b:`<p><b>the＋形容詞est</b>。</p><div class="eg">He is <b>the tallest in</b> my class.</div><div class="eg">She is <b>the youngest of</b> the three.</div>
+<table><tr><td class="k">in</td><td>場所・グループ（in Japan, in my class）</td></tr><tr><td class="k">of</td><td>複数（of the three, of all）</td></tr></table>`,c:["He is the ___ in his family.","「いちばん」は…",["tallest","taller"]]},
+ 3:{t:"比較の巻物③",s:"more / most・good / better / best・as 〜 as",b:`<table><tr><td class="k">長い語</td><td><b>more</b> interesting / the <b>most</b> popular</td></tr><tr><td class="k">good / well</td><td>better → best</td></tr><tr><td class="k">as 〜 as</td><td>同じくらい〜</td></tr><tr><td class="k">not as 〜 as</td><td>…ほど〜ない</td></tr></table>`,c:["This book is ___ interesting than that one.","interesting は長い語…",["more","most"]]}},
+ q:[
+[1,"I am ___ than my brother.",["taller","tall","tallest"],"私は兄より背が高い。","比較級＋than。"],
+[1,"This box is ___ than that one.",["bigger","biger","big"],"この箱はあれより大きい。","big → bigger。"],
+[1,"Math is ___ than English for me.",["easier","easyer","easy"],"私には数学のほうが英語より簡単。","easy → easier。"],
+[1,"Tokyo is larger ___ Fukuoka.",["than","then","that"],"東京は福岡より大きい。","比較は <b>than</b>。"],
+[1,"My cat is ___ than your cat.",["smaller","small","smallest"],"私のネコはあなたのネコより小さい。","small → smaller。"],
+[1,"Today is ___ than yesterday.",["hotter","hoter","hot"],"今日はきのうより暑い。","hot → hotter。"],
+[2,"He is the ___ in our class.",["tallest","taller","tall"],"彼はクラスでいちばん背が高い。","the＋最上級。"],
+[2,"This is the ___ river in Japan.",["longest","longer","long"],"これは日本でいちばん長い川だ。","long → longest。"],
+[2,"She is the youngest ___ the three.",["of","in","than"],"彼女は3人の中でいちばん若い。","複数の中＝<b>of</b>。"],
+[2,"He runs the fastest ___ his team.",["in","of","than"],"彼はチームでいちばん速く走る。","グループ＝<b>in</b>。"],
+[2,"August is the ___ month of the year.",["hottest","hotest","hotter"],"8月は1年でいちばん暑い月。","hot → hottest。"],
+[2,"Which is the ___ of the three?",["biggest","bigger","big"],"3つの中でどれがいちばん大きい？","最上級。"],
+[3,"This book is ___ interesting than that one.",["more","most","much"],"この本はあれよりおもしろい。","長い語は <b>more</b>。"],
+[3,"She is the ___ popular singer in Japan.",["most","more","very"],"彼女は日本でいちばん人気の歌手。","長い語は the <b>most</b>。"],
+[3,"I like summer ___ than winter.",["better","more good","best"],"冬より夏のほうが好き。","<b>better</b>。"],
+[3,"I like dogs the ___ of all animals.",["best","better","most good"],"動物の中で犬がいちばん好き。","like 〜 the best。"],
+[3,"Ken is as tall ___ Tom.",["as","than","so"],"ケンはトムと同じくらいの背だ。","as 〜 as。"],
+[3,"I'm not as busy ___ my mother.",["as","than","that"],"私は母ほどいそがしくない。","not as 〜 as。"]],
+ intro:[[N,"<b>学園祭</b>。中庭に、巨大なコロシアムが出現していた。","none"],["スライム","Bigger！ Faster！ Stronger！","e1"],[A,"学園祭って、こういうのだっけ。","hero"],[N,"ここには<b>比較の巻物①〜③</b>が隠されている。","none"]],
+ fl:{2:[[N,"<b>コロシアム 2回戦</b>。「I am the strongest！」と叫ぶコウモリたち。","e2"]],3:[[N,"<b>コロシアム 決勝</b>。何でも比べたがるチャンピオンが待つ。","boss"]]},
+ bt:[["モアザン","オレは<b>世界一</b>！　キミより背が高く、キミより速く、キミより<b>かしこい</b>！","boss"],[A,"ニコッ。でも、ぼくのほうが<b>迷子</b>になった回数は多い。","hero"],["モアザン","……それは勝ちなのか？　とにかく勝負だ！","boss"]],
+ end:[["モアザン","負けた……。キミはオレ<b>より</b>強い。<b>the strongest</b> だ！","boss"],[A,"ニコッ。I am <b>as</b> tired <b>as</b> you.","hero"],[N,"学園祭は大成功。そして、いよいよ前期末試験の日がやってきた。","none"]]},
+
+{part:2,name:"前期末試験の城",place:"試験の城",floors:3,ns:3,pal:["#4f4a63","#5b5672","#1d1b26","#2c293a"],
+ en:["テストスライム","ウォッチバット","ビルトゴーレム"],kinds:[4,2,3],cols:["#dcd6ff","#6b5fb0","#9890b8"],boss:{name:"サレル王子",col:"#c9b6ff"},
+ sc:{
+ 1:{t:"受け身の巻物①",s:"be動詞＋過去分詞（〜される）",b:`<div class="eg">English <b>is spoken</b> in Australia.（話されている）</div><div class="eg">This room <b>is cleaned</b> every day.</div>
+<p>過去のことなら <b>was / were</b>＋過去分詞。</p>`,c:["This car ___ made in Japan.","受け身は be動詞＋過去分詞…",["is","does"]]},
+ 2:{t:"受け身の巻物②",s:"by 〜・否定文・疑問文",b:`<div class="eg">This book was written <b>by</b> Soseki.（〜によって）</div><div class="eg">It <b>isn't</b> made in China.</div><div class="eg"><b>Was</b> it made by you? ― Yes, it was.</div>`,c:["This picture was painted ___ Picasso.","「〜によって」は…",["by","of"]]},
+ 3:{t:"受け身の巻物③",s:"不規則な過去分詞",b:`<table><tr><td class="k">make</td><td>made</td></tr><tr><td class="k">write</td><td>written</td></tr><tr><td class="k">speak</td><td>spoken</td></tr><tr><td class="k">build</td><td>built</td></tr><tr><td class="k">see</td><td>seen</td></tr><tr><td class="k">take</td><td>taken</td></tr><tr><td class="k">know</td><td>known（be known to 〜）</td></tr></table>`,c:["This letter was ___ by Ken.","write の過去分詞…",["written","wrote"]]}},
+ q:[
+[1,"English ___ spoken in many countries.",["is","are","does"],"英語は多くの国で話されている。","be動詞＋過去分詞。"],
+[1,"This room is ___ every day.",["cleaned","clean","cleaning"],"この部屋は毎日そうじされる。","clean → cleaned。"],
+[1,"These cars ___ made in Japan.",["are","is","do"],"これらの車は日本製だ。","複数 → are。"],
+[1,"The shop is ___ at nine.",["opened","open","opening"],"その店は9時に開けられる。","受け身＝be＋過去分詞。"],
+[1,"Soccer is ___ all over the world.",["played","play","playing"],"サッカーは世界中でプレーされている。","play → played。"],
+[1,"The window ___ broken yesterday.",["was","did","were"],"窓はきのう割られた。","window（1つ）の過去 → was。"],
+[2,"This book was written ___ Soseki.",["by","of","from"],"この本は漱石によって書かれた。","〜によって＝<b>by</b>。"],
+[2,"The house ___ built last year.",["was","is","were"],"その家は去年建てられた。","last year → was。"],
+[2,"This song ___ sung in Japan.",["isn't","doesn't","don't"],"この歌は日本では歌われていない。","受け身の否定は be動詞＋not。"],
+[2,"___ this cake made by your mother?",["Was","Did","Does"],"このケーキはお母さんが作ったの？","be動詞を前に。"],
+[2,"Was it made in China? ― Yes, it ___.",["was","did","is"],"中国製？―はい。","Yes, it <b>was</b>."],
+[2,"The letters ___ sent yesterday.",["were","was","are"],"手紙はきのう送られた。","複数＋過去 → were。"],
+[3,"This letter was ___ by Ken.",["written","wrote","writed"],"この手紙はケンによって書かれた。","write → <b>written</b>。"],
+[3,"Spanish is ___ in Mexico.",["spoken","spoke","speaked"],"メキシコではスペイン語が話される。","speak → <b>spoken</b>。"],
+[3,"This temple was ___ 500 years ago.",["built","builded","build"],"この寺は500年前に建てられた。","build → <b>built</b>。"],
+[3,"The stars can be ___ at night.",["seen","saw","see"],"星は夜に見られる。","see → <b>seen</b>。"],
+[3,"This picture was ___ by my father.",["taken","took","taked"],"この写真は父がとった。","take → <b>taken</b>。"],
+[3,"He is ___ to everyone.",["known","knew","knowed"],"彼はみんなに知られている。","be known to。"]],
+ intro:[[N,"<b>前期末試験</b>の朝。試験会場の建物は、巨大な城に変わっていた。","none"],["ゴースト","You are tested… You are watched…","e1"],[A,"「される」ばっかり。……試験って、こういう気持ち。","hero"],[N,"ここには<b>受け身の巻物①〜③</b>が隠されている。","none"]],
+ fl:{2:[[N,"<b>城 2F</b>。「It was written…」と答案用紙が舞う。","e2"]],3:[[N,"<b>城の玉座</b>。ずっと座ったままの王子が待つ。","boss"]]},
+ bt:[["サレル王子","ぼくは何もしない。ぼくは<b>守られ</b>、<b>愛され</b>、<b>運ばれる</b>のさ。","boss"],[A,"……ちょっとうらやましい。","hero"],["サレル王子","だろう？　でも試験は、受け身じゃ受からないよ。さあ、勝負だ！","boss"]],
+ end:[["サレル王子","負けた……。I <b>was beaten</b>.（ぼくは負かされた）","boss"],
+[N,"こうしてアオイは、前期の単位を無事に取り戻した。","none"],
+[A,"ニコッ。……やりきった。しばらく英語はお休み。","hero"],
+[N,"――そして、アオイは<b>のんびり</b>した。","none"],
+[N,"夏休みも、のんびり。後期も、のんびり。2年生も、のんびり。","none"],
+[N,"気がつけば、<b>大学3年生の春</b>。","none"],
+[PH,"『Notice：英語の単位　<b>すべて不可</b>』","phone"],
+[A,"……え。","hero"],
+[N,"英語の授業に出ていなかったアオイは、英語の単位を<b>すべて落としていた</b>。<br><br><b>第2部　浦島アオイ編　完</b><br><small>（第3部「海外留学編」へ つづく）</small>","none"]]}
+);
+
+CH.push(
+{part:3,name:"空港の入国審査",place:"空港",floors:3,ns:3,pal:["#5c6670","#68737e","#20262c","#303a43"],
+ en:["エバースライム","ネバーバット","パスポートゴーレム"],kinds:[1,2,3],cols:["#6fd3ff","#3d7bd9","#8fa4b8"],boss:{name:"入国審査官",col:"#4f6fbf"},
+ sc:{
+ 1:{t:"現在完了の巻物①",s:"〜したことがある（経験）",b:`<p><b>have＋過去分詞</b>（he / she は <b>has</b>）。</p>
+<div class="eg">I <b>have been to</b> Kyoto.（行ったことがある）</div><div class="eg">She <b>has visited</b> Paris.</div>`,c:["I have ___ to Okinawa.","have been to＝行ったことがある…",["been","went"]]},
+ 2:{t:"現在完了の巻物②",s:"ever / never と疑問文",b:`<div class="eg"><b>Have</b> you <b>ever</b> seen a panda?（今までに）<br>― Yes, I <b>have</b>. / No, I <b>haven't</b>.</div>
+<div class="eg">I have <b>never</b> been abroad.（一度も〜ない）</div>`,c:["Have you ___ seen a panda?","「今までに」は…",["ever","never"]]},
+ 3:{t:"現在完了の巻物③",s:"回数の言い方",b:`<table><tr><td class="k">1回</td><td><b>once</b></td></tr><tr><td class="k">2回</td><td><b>twice</b></td></tr><tr><td class="k">3回以上</td><td>three <b>times</b></td></tr></table>
+<div class="eg"><b>How many times</b> have you been there?</div>`,c:["I have visited Tokyo ___.（2回）","2回は…",["twice","two"]]}},
+ q:[
+[1,"I have ___ to Kyoto.",["been","be","went"],"京都に行ったことがある。","have been to＝行ったことがある。"],
+[1,"She ___ visited Paris.",["has","have","is"],"彼女はパリを訪れたことがある。","she → <b>has</b>＋過去分詞。"],
+[1,"I have ___ that movie.",["seen","saw","see"],"その映画を見たことがある。","see → <b>seen</b>。"],
+[1,"We have ___ sushi.",["eaten","ate","eat"],"すしを食べたことがある。","eat → <b>eaten</b>。"],
+[1,"He has ___ Mt. Fuji.",["climbed","climb","climbs"],"彼は富士山に登ったことがある。","climb → climbed。"],
+[1,"They have ___ him before.",["met","meet","meeted"],"彼らは前に彼に会ったことがある。","meet → <b>met</b>。"],
+[2,"Have you ___ been to America?",["ever","never","yet"],"アメリカに行ったことはある？","今までに＝<b>ever</b>。"],
+[2,"I have ___ seen a koala.",["never","ever","not ever"],"コアラを見たことがない。","一度も〜ない＝<b>never</b>。"],
+[2,"Have you ever played golf? ― Yes, I ___.",["have","do","did"],"ゴルフしたことある？―はい。","Yes, I <b>have</b>."],
+[2,"Has he ever cooked? ― No, he ___.",["hasn't","doesn't","didn't"],"彼は料理したことある？―いいえ。","No, he <b>hasn't</b>."],
+[2,"___ you ever read this book?",["Have","Did","Do"],"この本を読んだことある？","Have you ever 〜?"],
+[2,"She has never ___ abroad.",["been","went","go"],"彼女は海外に行ったことがない。","have never been。"],
+[3,"I have visited Tokyo ___.",["twice","two","second"],"東京を2回訪れたことがある。","2回＝<b>twice</b>。"],
+[3,"He has been there ___.",["once","one","first"],"彼はそこへ1回行ったことがある。","1回＝<b>once</b>。"],
+[3,"How many ___ have you seen it?",["times","time","once"],"それを何回見たことがある？","How many times 〜?"],
+[3,"I have read it three ___.",["times","time","twice"],"それを3回読んだことがある。","3回＝three times。"],
+[3,"She has ___ this song many times.",["sung","sang","sing"],"彼女はこの歌を何度も歌ったことがある。","sing → <b>sung</b>。"],
+[3,"We have ___ this game before.",["played","play","plays"],"このゲームは前にしたことがある。","play → played。"]],
+ intro:[[N,"<b>第3部　海外留学編</b><br><br>大学3年の春。アオイは教務課に呼び出された。","none"],["教務課の先生","アオイくん。このままだと<b>留年</b>です。","none"],[A,"……ニコッ。","hero"],["教務課の先生","ただし<b>特別処置</b>があります。海外に留学して、<b>無事に帰ってこられたら</b>、英語の単位を出しましょう。","none"],[A,"迷子のプロに、海外……。","hero"],[N,"こうしてアオイは、ひとりで海外へ飛び立った。","none"],[N,"到着した空港。入国審査のゲートが、なぜかダンジョンになっていた。","none"],["スライム","Have you ever been here？ Have you ever？","e1"],[A,"ない。初めて。Never.","hero"]],
+ fl:{2:[[N,"<b>空港 STAGE2</b>。荷物のベルトコンベアから「Never！ Never！」と声。","e2"]],3:[[N,"<b>空港 STAGE3</b>。入国審査のブースに、巨大な審査官が座っている。","boss"]]},
+ bt:[["入国審査官","Have you ever been to this country？","boss"],[A,"No, I <b>have never been</b> here.","hero"],["入国審査官","……Good. では、本当に英語が話せるか、審査します！","boss"]],
+ end:[["入国審査官","OK. Welcome！　よい留学を。","boss"],[A,"ニコッ。I have <b>never</b> been this nervous.","hero"],[N,"ゲートを抜けると、ホストファミリーが手をふっていた。","none"]]},
+
+{part:3,name:"ホームステイの家",place:"ホストの家",floors:3,ns:3,pal:["#6b5444","#786050","#2a1f17","#3e2f24"],
+ en:["ジャストスライム","ハウロングバット","ソファゴーレム"],kinds:[1,2,3],cols:["#ffc98a","#c27a50","#a88870"],boss:{name:"ズットマッテル",col:"#9a8fd1"},
+ sc:{
+ 1:{t:"現在完了の巻物④",s:"ずっと〜している（継続）",b:`<div class="eg">I <b>have lived</b> here <b>for</b> three years.</div><div class="eg">She <b>has been</b> sick <b>since</b> last week.</div>
+<table><tr><td class="k">for</td><td>期間（for ten years）</td></tr><tr><td class="k">since</td><td>始まり（since 2020）</td></tr></table>`,c:["I have known him ___ ten years.","10年＝期間…",["for","since"]]},
+ 2:{t:"現在完了の巻物⑤",s:"How long と現在完了進行形",b:`<div class="eg"><b>How long</b> have you lived here?（どのくらい）</div>
+<p><b>have been＋ing</b>＝ずっと〜し続けている</p><div class="eg">I <b>have been waiting</b> for an hour.</div>`,c:["How ___ have you lived here?","期間をたずねる…",["long","many"]]},
+ 3:{t:"現在完了の巻物⑥",s:"just / already / yet（完了）",b:`<table><tr><td class="k">just</td><td>ちょうど〜したところ</td></tr><tr><td class="k">already</td><td>もう〜した</td></tr><tr><td class="k">yet（疑問文）</td><td>もう〜した？</td></tr><tr><td class="k">yet（否定文）</td><td>まだ〜していない</td></tr></table>`,c:["I have ___ finished my homework.（もう）","ふつうの文の「もう」…",["already","yet"]]}},
+ q:[
+[1,"I have lived here ___ five years.",["for","since","from"],"ここに5年間住んでいる。","期間＝<b>for</b>。"],
+[1,"She has been sick ___ last week.",["since","for","from"],"彼女は先週からずっと病気だ。","起点＝<b>since</b>。"],
+[1,"We have known each other ___ 2020.",["since","for","at"],"2020年から知り合いだ。","since＋起点。"],
+[1,"He ___ been busy since yesterday.",["has","have","is"],"彼はきのうからずっといそがしい。","he → has。"],
+[1,"I have ___ this bag for a long time.",["had","have","has"],"このかばんを長い間持っている。","have → <b>had</b>。"],
+[1,"They've ___ in Japan for two months.",["been","be","were"],"彼らは2か月日本にいる。","have been。"],
+[2,"How ___ have you been here?",["long","many","much"],"ここにどのくらいいるの？","期間は <b>How long</b>。"],
+[2,"How long has she ___ English?",["studied","study","studies"],"彼女はどのくらい英語を勉強している？","has＋過去分詞。"],
+[2,"I have been ___ for an hour.",["waiting","waited","wait"],"1時間ずっと待っている。","have been＋ing。"],
+[2,"It has been ___ since this morning.",["raining","rained","rain"],"今朝からずっと雨が降っている。","現在完了進行形。"],
+[2,"How long have you known him? ― ___ ten years.",["For","Since","From"],"どのくらいの知り合い？―10年。","期間 → For。"],
+[2,"He has been ___ TV for three hours.",["watching","watched","watch"],"彼は3時間テレビを見続けている。","been＋ing。"],
+[3,"I have ___ finished lunch.",["just","yet","ever"],"ちょうど昼食を食べ終えたところだ。","ちょうど＝<b>just</b>。"],
+[3,"She has ___ left home.",["already","yet","ever"],"彼女はもう家を出た。","もう＝<b>already</b>。"],
+[3,"Have you done your homework ___?",["yet","already","just"],"もう宿題した？","疑問文の「もう」＝<b>yet</b>。"],
+[3,"I haven't eaten dinner ___.",["yet","already","just"],"まだ夕食を食べていない。","否定文の「まだ」＝<b>yet</b>。"],
+[3,"The train has just ___.",["arrived","arrive","arrives"],"電車がちょうど着いたところだ。","has＋過去分詞。"],
+[3,"Has he finished yet? ― No, ___ yet.",["not","never","no"],"彼はもう終わった？―いいえ、まだ。","No, not yet."]],
+ intro:[[N,"ホストファミリーの家。お母さんのマリアは、とてもやさしい人だった。","none"],["マリア","How long have you studied English, Aoi？","none"],[A,"……中1から、ずっと。でも、ずっとサボってた。","hero"],[N,"その夜。家の中が、なぜかダンジョンに変わっていた。","none"],["スライム","Already！ Yet！ Just！","e1"]],
+ fl:{2:[[N,"<b>家の2階</b>。「How long… How long…」と時計のおばけ。","e2"]],3:[[N,"<b>屋根裏部屋</b>。長い間だれにも会っていない、さびしい影がいる。","boss"]]},
+ bt:[["ズットマッテル","I have been waiting here <b>for</b> 100 years… ずっと、だれかを待っていた……。","boss"],[A,"……ぼくも3か月、地下にいたことある。","hero"],["ズットマッテル","な、仲間……？　でも勝負は勝負だ！","boss"]],
+ end:[["ズットマッテル","ありがとう。I have <b>just</b> found a friend.","boss"],["マリア","Aoi, have you finished your dinner <b>yet</b>？","none"],[A,"ニコッ。I have <b>already</b> finished.","hero"],[N,"翌朝。アオイは現地の学校へ向かった。","none"]]},
+
+{part:3,name:"現地の学校",place:"学校",floors:3,ns:3,pal:["#5a6a5a","#667766","#202820","#303c30"],
+ en:["フースライム","ウィッチバット","ザットゴーレム"],kinds:[1,2,3],cols:["#7fe0b0","#3f9f7a","#9fbfa8"],boss:{name:"ナマエイエナイ先生",col:"#4fbf8f"},
+ sc:{
+ 1:{t:"関係代名詞の巻物①",s:"who（人を説明する）",b:`<p>人＋<b>who</b>＋動詞〜＝「〜する人」</p>
+<div class="eg">I have a friend <b>who lives</b> in Paris.</div><div class="eg">The boy <b>who is running</b> is Tom.</div>`,c:["I know a girl ___ can speak French.","girl は人…",["who","which"]]},
+ 2:{t:"関係代名詞の巻物②",s:"which / that（ものを説明する）",b:`<p>もの・動物＋<b>which</b>＋動詞〜</p><div class="eg">This is a bus <b>which goes</b> to the zoo.</div>
+<p><b>that</b> は人にも、ものにも使える！</p>`,c:["This is a bus ___ goes to the station.","bus はもの…",["which","who"]]},
+ 3:{t:"関係代名詞の巻物③",s:"名詞＋that＋主語＋動詞",b:`<div class="eg">This is the book <b>that I read</b>.（私が読んだ本）</div><div class="eg">He is the man <b>that I met</b>.（私が会った男性）</div>
+<p>この that（which）は<b>省略できる</b>。<br>This is the book I read.</p>`,c:["This is the cake ___ my mother made.","cake はもの…",["that","who"]]}},
+ q:[
+[1,"I have a friend ___ lives in London.",["who","which","what"],"ロンドンに住む友だちがいる。","人＋<b>who</b>。"],
+[1,"The boy ___ is running is Tom.",["who","which","where"],"走っている男の子はトムだ。","人＋who。"],
+[1,"She is a teacher ___ teaches music.",["who","which","what"],"彼女は音楽を教える先生だ。","人＋who。"],
+[1,"I know a man who ___ three languages.",["speaks","speak","speaking"],"3か国語を話す男性を知っている。","a man → speaks。"],
+[1,"Do you know the girl ___ is singing?",["who","which","when"],"歌っている女の子を知ってる？","人＋who。"],
+[1,"He has a sister who ___ a nurse.",["is","are","be"],"彼には看護師の姉がいる。","a sister → is。"],
+[2,"This is a bus ___ goes to the zoo.",["which","who","where"],"これは動物園行きのバスだ。","もの＋<b>which</b>。"],
+[2,"I have a dog ___ has long ears.",["which","who","what"],"耳の長い犬を飼っている。","動物＋which。"],
+[2,"This is the train ___ runs fast.",["that","who","what"],"これは速く走る電車だ。","that はものにもOK。"],
+[2,"Look at the house which ___ a red roof.",["has","have","having"],"赤い屋根の家を見て。","house → has。"],
+[2,"The book ___ is on the desk is mine.",["which","who","where"],"机の上の本は私のものだ。","もの＋which。"],
+[2,"He is the boy ___ won the race.",["that","which","what"],"彼がレースに勝った男の子だ。","that は人にもOK。"],
+[3,"This is the book ___ I read yesterday.",["that","who","where"],"これはきのう読んだ本だ。","もの＋that＋主語＋動詞。"],
+[3,"The cake my mother made ___ good.",["was","were","did"],"母が作ったケーキはおいしかった。","主語は The cake。"],
+[3,"He is the man ___ I met in Paris.",["that","which","what"],"彼はパリで会った男性だ。","人＋that＋主語＋動詞。"],
+[3,"This is the song ___ I like the best.",["that","who","where"],"これは私がいちばん好きな歌だ。","that。"],
+[3,"The picture ___ he took is beautiful.",["which","who","where"],"彼がとった写真は美しい。","もの＋which。"],
+[3,"Is this the bag you ___ yesterday?",["bought","buy","buying"],"これはきのう買ったかばん？","that が省略されている。"]],
+ intro:[[N,"<b>現地の学校</b>。クラスメイトの名前が、まったく覚えられない。","none"],[A,"……あの、メガネの……じゃなくて……","hero"],[N,"名前がわからないなら、<b>「〜な人」</b>で説明すればいい！","none"],["スライム","Who？ Which？ That？","e1"]],
+ fl:{2:[[N,"<b>学校 2F</b>。ロッカーが「The bag which… The bag which…」とつぶやく。","e2"]],3:[[N,"<b>学校の講堂</b>。名前を言わないと怒る、なぞの先生が待つ。","boss"]]},
+ bt:[["ナマエイエナイ先生","Who is that student？　名前を言いなさい！","boss"],[A,"えっと……<b>the boy who</b> always smiles.（いつも笑ってる人）……ぼくです。","hero"],["ナマエイエナイ先生","……説明は正しい。では試験だ！","boss"]],
+ end:[["ナマエイエナイ先生","よろしい。You are the student <b>who</b> never gives up.","boss"],[A,"ニコッ。","hero"],[N,"放課後、アオイは街のマーケットに出かけた。","none"]]},
+
+{part:3,name:"迷子のマーケット",place:"マーケット",floors:3,ns:3,pal:["#6e5a3c","#7b6747","#2b2214","#40321e"],
+ en:["プレイングスライム","メイドインバット","ボイルドゴーレム"],kinds:[1,2,3],cols:["#ffd84d","#e07f3a","#c9a46a"],boss:{name:"ミマチガエ",col:"#d86fd8"},
+ sc:{
+ 1:{t:"分詞の巻物①",s:"名詞＋〜ing（〜している…）",b:`<div class="eg">the boy <b>playing</b> tennis（テニスをしている男の子）</div><div class="eg">the girl <b>wearing</b> a red hat（赤いぼうしをかぶっている女の子）</div>`,c:["Look at the girl ___ a red hat.","「かぶっている」…",["wearing","worn"]]},
+ 2:{t:"分詞の巻物②",s:"名詞＋過去分詞（〜された…）",b:`<div class="eg">a car <b>made</b> in Japan（日本で作られた車）</div><div class="eg">a letter <b>written</b> in English（英語で書かれた手紙）</div>`,c:["This is a watch ___ in Switzerland.","「作られた」…",["made","making"]]},
+ 3:{t:"分詞の巻物③",s:"1語なら名詞の前",b:`<div class="eg">a <b>sleeping</b> baby（眠っている赤ちゃん）</div><div class="eg">a <b>broken</b> window（割れた窓）</div>
+<p>2語以上のかたまりなら、名詞の<b>うしろ</b>。<br>the boy <b>sitting by the window</b></p>`,c:["Be quiet. There is a ___ baby.","「眠っている」…",["sleeping","sleep"]]}},
+ q:[
+[1,"Look at the boy ___ soccer.",["playing","played","plays"],"サッカーをしている男の子を見て。","〜している＝<b>ing</b>。"],
+[1,"The woman ___ to Ken is my aunt.",["talking","talked","talks"],"ケンと話している女性は私のおばだ。","ing。"],
+[1,"Do you know the girl ___ a red cap?",["wearing","worn","wears"],"赤いぼうしをかぶっている女の子を知ってる？","wearing。"],
+[1,"The man ___ over there is my father.",["standing","stood","stands"],"向こうに立っている男性は父だ。","standing。"],
+[1,"The dog ___ in the park is Pochi.",["running","ran","run"],"公園で走っている犬はポチだ。","running。"],
+[1,"Who is the boy ___ the guitar?",["playing","played","plays"],"ギターをひいている男の子はだれ？","playing。"],
+[2,"This is a car ___ in Japan.",["made","making","makes"],"これは日本製の車だ。","〜された＝<b>過去分詞</b>。"],
+[2,"I have a book ___ in English.",["written","writing","wrote"],"英語で書かれた本を持っている。","written。"],
+[2,"English is a language ___ all over the world.",["spoken","speaking","spoke"],"英語は世界中で話されている言語だ。","spoken。"],
+[2,"Look at the picture ___ by Ken.",["taken","taking","took"],"ケンがとった写真を見て。","taken。"],
+[2,"This is a temple ___ 300 years ago.",["built","building","builds"],"これは300年前に建てられた寺だ。","built。"],
+[2,"I ate the cake ___ by my sister.",["made","making","makes"],"姉が作ったケーキを食べた。","made。"],
+[3,"There is a ___ baby.",["sleeping","slept","sleeps"],"眠っている赤ちゃんがいる。","1語なら名詞の前。"],
+[3,"Don't touch the ___ window.",["broken","breaking","broke"],"割れた窓にさわらないで。","broken。"],
+[3,"I like ___ eggs.",["boiled","boiling","boil"],"ゆで卵が好きだ。","boiled＝ゆでられた。"],
+[3,"Look at the ___ sun.",["rising","risen","rose"],"昇る太陽を見て。","rising。"],
+[3,"He bought a ___ car.",["used","using","use"],"彼は中古車を買った。","used＝使われた。"],
+[3,"The boy ___ by the window is Tom.",["sitting","sat","sits"],"窓のそばにすわっている男の子はトム。","2語以上なら後ろから。"]],
+ intro:[[N,"<b>マーケット</b>。たくさんの屋台と、たくさんの人。","none"],["声","Help！　子どもが迷子なの！","none"],[A,"迷子……！　ぼくの専門だ。","hero"],["スライム","The boy wearing… The boy playing…","e1"]],
+ fl:{2:[[N,"<b>マーケット STAGE2</b>。「Made in…」と書かれた箱がしゃべる。","e2"]],3:[[N,"<b>マーケットの広場</b>。迷子の男の子を抱えた、あやしい影が。","boss"]]},
+ bt:[["ミマチガエ","この子をさがしてるのか？　どの子かちゃんと説明できなきゃ、返さないよ！","boss"],[A,"<b>The boy wearing</b> a red cap. <b>The boy crying</b> right now.","hero"],["ミマチガエ","……完璧な説明。でも勝負はするよ！","boss"]],
+ end:[["ミマチガエ","負けたよ。ほら、the boy <b>wearing</b> a red cap だ。","boss"],["男の子","Thank you！","none"],[A,"ニコッ。迷子は、迷子にやさしい。","hero"],[N,"次の日、アオイは旧市街を見に行くことにした。","none"]]},
+
+{part:3,name:"旧市街の迷い道",place:"旧市街",floors:3,ns:3,pal:["#5e5a52","#6b665d","#24221e","#36332d"],
+ en:["ホエアスライム","ハウトゥバット","ウォントユーゴーレム"],kinds:[1,2,3],cols:["#b3d4ff","#7f6bd9","#b0a48a"],boss:{name:"ミチオシエナイ魔女",col:"#7d4fb3"},
+ sc:{
+ 1:{t:"間接疑問の巻物",s:"Do you know where 〜 is?",b:`<p>疑問文が文の中に入ると、<b>疑問詞＋主語＋動詞</b>の順になる。</p>
+<div class="eg">Where does he live?<br>→ Do you know <b>where he lives</b>?</div><div class="eg">I know <b>what this is</b>.</div>`,c:["Do you know where ___?","主語＋動詞の順…",["the station is","is the station"]]},
+ 2:{t:"疑問詞＋to の巻物",s:"how to / what to / where to",b:`<table><tr><td class="k">how to 〜</td><td>〜のしかた</td></tr><tr><td class="k">what to 〜</td><td>何を〜すべきか</td></tr><tr><td class="k">where to 〜</td><td>どこへ〜すべきか</td></tr></table>
+<div class="eg">I don't know <b>how to use</b> this.</div>`,c:["I don't know ___ to go.（どこへ）","「どこへ」は…",["where","what"]]},
+ 3:{t:"want 人 to の巻物",s:"want / tell / ask＋人＋to",b:`<table><tr><td class="k">want 人 to 〜</td><td>人に〜してほしい</td></tr><tr><td class="k">tell 人 to 〜</td><td>人に〜するように言う</td></tr><tr><td class="k">ask 人 to 〜</td><td>人に〜するように頼む</td></tr></table>
+<div class="eg">I want <b>you to help</b> me.</div>`,c:["I want ___ to come.","「あなたに」は…",["you","your"]]}},
+ q:[
+[1,"Do you know where ___?",["he lives","does he live","lives he"],"彼がどこに住んでいるか知ってる？","<b>主語＋動詞</b>の順。"],
+[1,"I know what ___.",["this is","is this","this"],"これが何か知っている。","what＋主語＋動詞。"],
+[1,"I don't know when ___.",["she will come","will she come","she come"],"彼女がいつ来るかわからない。","when＋主語＋動詞。"],
+[1,"Tell me what you ___.",["want","do want","wants"],"何がほしいか教えて。","what you want。"],
+[1,"Do you know who ___ this?",["made","did make","make"],"だれがこれを作ったか知ってる？","who が主語なら who＋動詞。"],
+[1,"Can you tell me where the station ___?",["is","are","does"],"駅がどこか教えてくれますか？","the station is。"],
+[2,"I don't know how ___ this machine.",["to use","use","using"],"この機械の使い方がわからない。","how to＝〜のしかた。"],
+[2,"Tell me ___ to do.",["what","who","how"],"何をすべきか教えて。","what to do。"],
+[2,"I know where ___ the tickets.",["to buy","buy","buying"],"どこでチケットを買えばいいか知っている。","where to＋原形。"],
+[2,"Do you know how ___ there?",["to get","get","got"],"そこへの行き方を知ってる？","how to get。"],
+[2,"I didn't know ___ to say.",["what","how","where"],"何と言えばいいかわからなかった。","what to say。"],
+[2,"Please show me how to ___ it.",["make","makes","made"],"作り方を見せて。","to＋原形。"],
+[3,"I want ___ to help me.",["you","your","yours"],"あなたに手伝ってほしい。","want＋人＋to。"],
+[3,"My mother told me ___ my room.",["to clean","clean","cleaning"],"母は私に部屋をそうじするように言った。","tell＋人＋to。"],
+[3,"He asked me ___ the door.",["to open","open","opened"],"彼は私にドアを開けるよう頼んだ。","ask＋人＋to。"],
+[3,"I want him ___ a doctor.",["to be","be","is"],"彼に医者になってほしい。","want 人 to be。"],
+[3,"The teacher told us ___ quiet.",["to be","be","are"],"先生は私たちに静かにするよう言った。","tell 人 to be。"],
+[3,"Do you want me ___ you?",["to call","call","calling"],"電話してほしい？","want 人 to。"]],
+ intro:[[N,"<b>旧市街</b>。石畳の道が、迷路のように入り組んでいる。","none"],[A,"ニコッ。……はい、迷子です。","hero"],[A,"でも今のぼくなら、道を<b>聞ける</b>。","hero"],["スライム","Where？ How to？ What to？","e1"]],
+ fl:{2:[[N,"<b>旧市街 STAGE2</b>。道しるべが全部「?」になっている。","e2"]],3:[[N,"<b>旧市街の広場</b>。地図を燃やしてしまう、いじわるな魔女がいる。","boss"]]},
+ bt:[["ミチオシエナイ魔女","ヒッヒッ。道なんて教えないよ。あんたはずっと迷子さ！","boss"],[A,"Do you know <b>where the hotel is</b>？　……I want <b>you to</b> help me.","hero"],["ミチオシエナイ魔女","……ていねいに聞かれると弱いねえ。勝負で決めようか！","boss"]],
+ end:[["ミチオシエナイ魔女","負けたよ。I will tell you <b>how to</b> get there.","boss"],[A,"ニコッ。Thank you！","hero"],[N,"ホテルにもどったアオイ。留学も、残りあと少し。","none"]]},
+
+{part:3,name:"ホームシックの夜",place:"心の中",floors:3,ns:3,pal:["#3a3f5c","#454b6b","#151726","#22253a"],
+ en:["ロンリースライム","フォーミーバット","コールゴーレム"],kinds:[4,2,3],cols:["#c9d4ff","#5a62b8","#8a90b8"],boss:{name:"ホームシック",col:"#6f7fd9"},
+ sc:{
+ 1:{t:"It is の巻物①",s:"It is 〜 to …（…することは〜だ）",b:`<div class="eg"><b>It is</b> fun <b>to play</b> games.（ゲームをすることは楽しい）</div><div class="eg"><b>It is</b> important <b>to study</b>.</div>
+<p>It は「それ」と訳さない。to 以下を指している。</p>`,c:["It is easy ___ cook curry.","「〜すること」…",["to","for"]]},
+ 2:{t:"It is の巻物②",s:"It is 〜 for 人 to …",b:`<div class="eg">It is hard <b>for me</b> to get up early.<br>（私にとって早起きは難しい）</div>
+<p>「だれにとって」は <b>for＋人</b>（me, him, us …）。</p>`,c:["It is difficult ___ me to speak English.","「私にとって」…",["for","to"]]},
+ 3:{t:"call / make の巻物",s:"call A B ／ make A B",b:`<table><tr><td class="k">call A B</td><td>AをBと呼ぶ</td></tr><tr><td class="k">make A B</td><td>AをBにする（気持ちなど）</td></tr></table>
+<div class="eg">They <b>call me Aoi</b>.</div><div class="eg">This song <b>makes me happy</b>.</div>`,c:["This song makes me ___.","B は形容詞…",["happy","happily"]]}},
+ q:[
+[1,"___ is fun to play soccer.",["It","This","That"],"サッカーをするのは楽しい。","<b>It</b> is 〜 to …。"],
+[1,"It is important ___ study every day.",["to","for","that"],"毎日勉強することは大切だ。","It is 〜 to＋原形。"],
+[1,"It is easy ___ this book.",["to read","read","reading"],"この本を読むのは簡単だ。","to＋原形。"],
+[1,"It is dangerous ___ swim here.",["to","for","of"],"ここで泳ぐのは危険だ。","to＋原形。"],
+[1,"Is it hard to ___ Chinese?",["learn","learns","learned"],"中国語を学ぶのは難しい？","to＋原形。"],
+[1,"It was exciting ___ the game.",["to watch","watch","watched"],"その試合を見るのはわくわくした。","to＋原形。"],
+[2,"It is hard ___ me to get up early.",["for","to","of"],"私にとって早起きは難しい。","人の前は <b>for</b>。"],
+[2,"It is easy for him ___ this question.",["to answer","answer","answers"],"彼にとってこの問題は簡単だ。","for 人 to＋原形。"],
+[2,"It is important ___ us to help each other.",["for","to","with"],"助け合うことは私たちにとって大切だ。","for us。"],
+[2,"Is it difficult for you ___ English?",["to speak","speak","speaking"],"英語を話すのは難しい？","for 人 to。"],
+[2,"It was fun for ___ to travel.",["me","I","my"],"旅行は私にとって楽しかった。","for のあとは me。"],
+[2,"It is necessary ___ students to study.",["for","of","by"],"学生にとって勉強は必要だ。","for＋人。"],
+[3,"They call me ___.",["Aoi","to Aoi","as Aoi"],"彼らは私をアオイと呼ぶ。","call A B。"],
+[3,"This song makes me ___.",["happy","happily","to happy"],"この歌は私を幸せにする。","make A B（B は形容詞）。"],
+[3,"What do you ___ this flower in English?",["call","say","speak"],"この花を英語で何と呼ぶ？","call A B。"],
+[3,"The news made her ___.",["sad","sadly","sadness"],"その知らせは彼女を悲しませた。","make 人 sad。"],
+[3,"We call the dog ___.",["Pochi","for Pochi","to Pochi"],"その犬をポチと呼ぶ。","call A B。"],
+[3,"His words made me ___.",["angry","angrily","anger"],"彼の言葉は私をおこらせた。","make 人 angry。"]],
+ intro:[[N,"留学も終わりが近づいたある夜。アオイは、急に日本が恋しくなった。","none"],[A,"……カレー食べたい。こたつ入りたい。","hero"],[N,"すると部屋の壁がゆがみ、<b>心の中のダンジョン</b>があらわれた。","none"],["ゴースト","It is hard… It is lonely…","e1"]],
+ fl:{2:[[N,"<b>心の中 STAGE2</b>。「For me… for me…」とつぶやく影たち。","e2"]],3:[[N,"<b>心の奥</b>。アオイの不安が、巨大な姿になって待っていた。","boss"]]},
+ bt:[["ホームシック","It is too hard <b>for you to</b> live here. 帰っちゃえよ。","boss"],[A,"……たしかに大変。でも、It is fun <b>for me to</b> talk with Maria.","hero"],["ホームシック","……！　なら、その気持ちを証明してみろ！","boss"]],
+ end:[["ホームシック","……おまえ、強くなったな。","boss"],["マリア","Aoi, you are like family. We <b>call you</b> our son.","none"],[A,"ニコッ。……That <b>makes me</b> happy.","hero"],[N,"そして、いよいよ帰国の日がやってきた。","none"]]},
+
+{part:3,name:"帰国便のゲート",place:"出発ゲート",floors:3,ns:3,pal:["#4a5866","#556574","#1a2128","#29323c"],
+ en:["イフスライム","ウィッシュバット","クッドゴーレム"],kinds:[1,2,3],cols:["#9ad8ff","#4f9fd9","#a0b8c8"],boss:{name:"モシモ",col:"#5fb8ff"},
+ sc:{
+ 1:{t:"仮定法の巻物①",s:"If I were 〜（もし〜なら）",b:`<p>現実とちがうことを想像するときは、<b>過去形</b>を使う。</p>
+<div class="eg"><b>If I were</b> a bird, I <b>could</b> fly.</div><p>主語が I や he でも <b>were</b>！</p>`,c:["If I ___ rich, I would buy a house.","仮定法の be動詞は…",["were","am"]]},
+ 2:{t:"仮定法の巻物②",s:"If＋過去形, would / could＋原形",b:`<div class="eg"><b>If I had</b> time, I <b>would</b> go.<br>（時間があれば行くのに → 実際は時間がない）</div>
+<table><tr><td class="k">would</td><td>〜するのに</td></tr><tr><td class="k">could</td><td>〜できるのに</td></tr></table>`,c:["If I had wings, I ___ fly.","「飛べるのに」…",["could","can"]]},
+ 3:{t:"仮定法の巻物③",s:"I wish 〜（〜ならいいのに）",b:`<div class="eg">I wish I <b>were</b> a bird.</div><div class="eg">I wish I <b>could</b> speak French.</div>
+<p>I wish のあとも<b>過去形</b>。</p>`,c:["I wish I ___ swim.","「泳げたらいいのに」…",["could","can"]]}},
+ q:[
+[1,"If I ___ a bird, I could fly.",["were","am","be"],"もし鳥なら飛べるのに。","仮定法は <b>were</b>。"],
+[1,"If he ___ here, he would help us.",["were","is","be"],"彼がここにいたら手伝ってくれるのに。","he でも were。"],
+[1,"If I were you, I ___ go.",["would","will","am"],"私があなたなら行くのに。","would＋原形。"],
+[1,"If it ___ sunny, we could play outside.",["were","is","be"],"晴れていれば外で遊べるのに。","were。"],
+[1,"If I were rich, I would ___ a big house.",["buy","bought","buys"],"金持ちなら大きな家を買うのに。","would＋原形。"],
+[1,"If she were here, she ___ be happy.",["would","will","is"],"彼女がここにいたら喜ぶのに。","would be。"],
+[2,"If I ___ time, I would watch the movie.",["had","have","has"],"時間があればその映画を見るのに。","仮定法は過去形。"],
+[2,"If I knew his number, I ___ call him.",["could","can","will"],"番号を知っていれば電話できるのに。","could＋原形。"],
+[2,"If you studied, you ___ pass.",["would","will","are"],"勉強すれば合格するのに。","would＋原形。"],
+[2,"If I ___ a car, I could drive there.",["had","have","has"],"車があればそこへ行けるのに。","had。"],
+[2,"If we lived near the sea, we ___ swim every day.",["could","can","will"],"海の近くに住んでいたら毎日泳げるのに。","could。"],
+[2,"If I spoke English well, I ___ talk with them.",["could","can","am"],"英語が上手なら彼らと話せるのに。","could。"],
+[3,"I wish I ___ a bird.",["were","am","be"],"鳥だったらいいのに。","I wish＋were。"],
+[3,"I wish I ___ swim.",["could","can","will"],"泳げたらいいのに。","I wish＋could。"],
+[3,"I wish I ___ more money.",["had","have","has"],"もっとお金があればいいのに。","I wish＋過去形。"],
+[3,"I wish it ___ Sunday today.",["were","is","be"],"今日が日曜ならいいのに。","were。"],
+[3,"I wish I ___ speak French.",["could","can","do"],"フランス語が話せたらいいのに。","could。"],
+[3,"I wish you ___ here.",["were","are","be"],"あなたがここにいたらいいのに。","were。"]],
+ intro:[[N,"帰国の日。空港へ向かうバスが、渋滞にはまった。","none"],[A,"……もし鳥だったら、飛んでいけるのに。","hero"],[N,"空港に着くと、出発ゲートがまたダンジョンになっていた。","none"],["スライム","If I were… I wish…","e1"]],
+ fl:{2:[[N,"<b>出発ゲート STAGE2</b>。「I wish… I wish…」と願いごとをつぶやく出国スタンプ。","e2"]],3:[[N,"<b>搭乗ゲートの前</b>。もう少しで飛行機が出てしまう！","boss"]]},
+ bt:[["モシモ","もしも飛行機に乗れなかったら？　もしも留年したら？　<b>If…</b> <b>If…</b>","boss"],[A,"If I were a bird, I could fly home. でも、鳥じゃない。だから、<b>走る</b>。","hero"],["モシモ","……現実を見るか。いいだろう！","boss"]],
+ end:[["モシモ","行け……。I wish I <b>were</b> as brave as you.","boss"],[N,"アオイは、ギリギリで飛行機に飛び乗った。","none"],[A,"ニコッ。……間に合った。","hero"],[N,"福岡空港に着いたアオイ。しかし到着ゲートの向こうに、<b>最後のダンジョン</b>があらわれた。","none"]]},
+
+{part:3,name:"最後の到着ゲート",place:"到着ゲート",floors:3,ns:3,pal:["#4d4740","#5a534b","#1c1916","#2c2723"],final:true,
+ en:["チュウイチスライム","チュウニバット","チュウサンゴーレム"],kinds:[1,2,3],cols:["#4fa3e0","#ff9b4a","#7fe0b0"],boss:{name:"昔のアオイ",col:"#777",hero:true},
+ sc:{
+ 1:{t:"総まとめの巻物①",s:"中1のまとめ",b:`<table><tr><td class="k">be動詞</td><td>I am / You are / He is</td></tr><tr><td class="k">三単現</td><td>He play<b>s</b>. / Does he 〜?</td></tr><tr><td class="k">can</td><td>can＋原形</td></tr><tr><td class="k">進行形</td><td>be＋ing</td></tr><tr><td class="k">過去形</td><td>played / went / Did 〜?</td></tr></table>`,c:["He ___ to school every day.","he は三単現…",["goes","go"]]},
+ 2:{t:"総まとめの巻物②",s:"中2のまとめ",b:`<table><tr><td class="k">未来</td><td>will / be going to＋原形</td></tr><tr><td class="k">助動詞</td><td>must / have to / should</td></tr><tr><td class="k">不定詞</td><td>want to / to＋原形</td></tr><tr><td class="k">動名詞</td><td>enjoy 〜ing</td></tr><tr><td class="k">比較</td><td>taller than / the tallest</td></tr><tr><td class="k">受け身</td><td>be＋過去分詞</td></tr></table>`,c:["I enjoy ___ games.","enjoy のあとは…",["playing","to play"]]},
+ 3:{t:"総まとめの巻物③",s:"中3のまとめ",b:`<table><tr><td class="k">現在完了</td><td>have＋過去分詞</td></tr><tr><td class="k">関係代名詞</td><td>who / which / that</td></tr><tr><td class="k">分詞</td><td>the boy playing 〜</td></tr><tr><td class="k">間接疑問</td><td>where he lives</td></tr><tr><td class="k">仮定法</td><td>If I were 〜, I could …</td></tr></table>`,c:["I have ___ to Kyoto twice.","have been to…",["been","went"]]}},
+ q:[
+[1,"She ___ a student.",["is","are","am"],"彼女は生徒です。","she → is。"],
+[1,"He ___ tennis every day.",["plays","play","playing"],"彼は毎日テニスをする。","三単現の s。"],
+[1,"I ___ swim fast.",["can","cans","am"],"速く泳げる。","can＋原形。"],
+[1,"They are ___ now.",["running","run","ran"],"彼らは今走っている。","be＋ing。"],
+[1,"I ___ to the park yesterday.",["went","go","goes"],"きのう公園に行った。","go → went。"],
+[1,"___ you like music?",["Do","Are","Does"],"音楽は好き？","Do you 〜?"],
+[2,"I will ___ you tomorrow.",["call","calls","called"],"明日電話するね。","will＋原形。"],
+[2,"You must ___ quiet.",["be","are","is"],"静かにしなければならない。","must be。"],
+[2,"I want ___ abroad.",["to go","go","going"],"海外に行きたい。","want to。"],
+[2,"I enjoy ___ games.",["playing","to play","play"],"ゲームを楽しむ。","enjoy＋ing。"],
+[2,"He is ___ than me.",["taller","tall","tallest"],"彼は私より背が高い。","比較級。"],
+[2,"This book was ___ by him.",["written","wrote","write"],"この本は彼によって書かれた。","受け身。"],
+[3,"I have ___ to Kyoto twice.",["been","went","go"],"京都に2回行ったことがある。","have been to。"],
+[3,"I have lived here ___ ten years.",["for","since","from"],"ここに10年住んでいる。","期間＝for。"],
+[3,"I have a friend ___ lives in London.",["who","which","what"],"ロンドンに住む友だちがいる。","人＋who。"],
+[3,"Look at the boy ___ soccer.",["playing","played","plays"],"サッカーをしている男の子を見て。","分詞。"],
+[3,"Do you know where ___?",["she lives","does she live","lives she"],"彼女がどこに住んでいるか知ってる？","間接疑問。"],
+[3,"If I ___ a bird, I could fly.",["were","am","be"],"鳥なら飛べるのに。","仮定法。"]],
+ intro:[[N,"<b>到着ゲート</b>。そこには、見覚えのある姿が立っていた。","none"],[A,"……ぼく？","hero"],[N,"それは、<b>英語から逃げていたころのアオイ</b>だった。","boss"],[N,"このダンジョンには、これまでのすべての文法がつまっている。","none"],["スライム","I am… I was… I have been…","e1"]],
+ fl:{2:[[N,"<b>到着ゲート STAGE2</b>。これまで出会ったボスたちの声が聞こえる。「がんばれー！」","none"]],3:[[N,"<b>最後の扉</b>。昔のアオイが、腕を組んで待っている。","boss"]]},
+ bt:[["昔のアオイ","英語なんて、きらいだ。どうせできない。やるだけムダ。","boss"],[A,"……うん。ぼくも、ずっとそう思ってた。","hero"],["昔のアオイ","だったら、なんで英語なんか……","boss"],[A,"ニコッ。<b>I was</b> a boy who hated English. <b>But now I am</b>……","hero"],["昔のアオイ","……言ってみろ。ぜんぶ、ぶつけてこい！","boss"]],
+ end:[["昔のアオイ","……そっか。英語、ちょっとは好きになれたんだな。","boss"],[A,"ニコッ。<b>I wish</b> I had started earlier. でも、今からでも遅くない。","hero"],[N,"昔のアオイは、ニコッと笑って消えていった。","none"],[PH,"『You have arrived. ……おつかれさま、アオイ。』","phone"],[A,"……地図アプリ。ずっと英語だったのは、なんで？","hero"],[PH,"『あなたの高校の先生が、卒業のときに設定しました。「英語から逃げても、迷子になれば英語に出会える」と。』","phone"],[A,"……ニコッ。あの先生らしい。","hero"]],
+ pass:[[N,"――大学にもどったアオイ。教務課の先生が待っていた。","none"],["教務課の先生","おかえりなさい。留学は、どうでしたか？","none"],[A,"<b>I have been lost many times. But now I know where I am going.</b>","hero"],["教務課の先生","……すばらしい。英語の単位、認定します。<b>進級おめでとう</b>。","none"],[N,"こうしてアオイは、無事に4年生へ進級した。","none"],[N,"<b>アオイと巻物のダンジョン　完</b><br><small>Thank you for playing！</small>","hero"]],
+ fail:[[N,"――大学にもどったアオイ。教務課の先生が待っていた。","none"],["教務課の先生","おかえりなさい。……ただ、留学先で<b>集めきれなかった巻物</b>がありますね。","none"],[A,"……ニコッ。","hero"],["教務課の先生","残念ですが、<b>留年</b>です。","none"],[A,"もう一度、大学3年生をやりなおすドン。","hero"],[N,"<b>留年エンド</b><br>第3部の巻物を全部集めて（全ステージ★）、もう一度挑戦しよう！","none"]]}
+);
+
+const W=36,H=36;let VW=9,VH=9,CX=0,CY=0;
+const NUM="①②③④",NS=4;
+const PART={1:'第1部　地底脱出編',2:'第2部　浦島アオイ編',3:'第3部　海外留学編'};
+const HERO_SVG=`<svg viewBox="140 44 100 215" width="64" height="138" aria-hidden="true"><rect x="148" y="140" width="84" height="66" rx="12" fill="#1f1f1f"/><rect x="170" y="200" width="20" height="46" rx="4" fill="#4a4f5a"/><rect x="166" y="242" width="26" height="12" rx="5" fill="#1a1a1a"/><rect x="190" y="200" width="20" height="46" rx="4" fill="#4a4f5a"/><rect x="188" y="242" width="26" height="12" rx="5" fill="#1a1a1a"/><rect x="150" y="146" width="18" height="22" rx="6" fill="#fff" stroke="#c8c8c8"/><rect x="152" y="166" width="13" height="30" rx="6" fill="#f2c9a5"/><rect x="212" y="146" width="18" height="22" rx="6" fill="#fff" stroke="#c8c8c8"/><rect x="215" y="166" width="13" height="30" rx="6" fill="#f2c9a5"/><rect x="162" y="140" width="56" height="64" rx="8" fill="#fff" stroke="#c8c8c8"/><path d="M178 140 L190 156 L202 140 Z" fill="#f4f4f4" stroke="#c8c8c8"/><rect x="166" y="140" width="8" height="58" rx="3" fill="#1f1f1f"/><rect x="206" y="140" width="8" height="58" rx="3" fill="#1f1f1f"/><rect x="183" y="128" width="14" height="14" fill="#f2c9a5"/><ellipse cx="190" cy="98" rx="40" ry="38" fill="#f2c9a5"/><path d="M151 86 Q149 100 152 112 L156 112 L156 86 Z" fill="#b3a79f"/><path d="M229 86 Q231 100 228 112 L224 112 L224 86 Z" fill="#b3a79f"/><ellipse cx="150" cy="105" rx="6" ry="9" fill="#f2c9a5"/><ellipse cx="230" cy="105" rx="6" ry="9" fill="#f2c9a5"/><path d="M149 87 Q146 52 190 51 Q234 52 231 87 Q228 89 226 87 Q206 85 192 73 L188 73 Q174 85 154 87 Q151 89 149 87 Z" fill="#2a2320"/><rect x="159" y="92" width="28" height="13" rx="3" fill="#fff" fill-opacity=".35" stroke="#222" stroke-width="2.2"/><rect x="193" y="92" width="28" height="13" rx="3" fill="#fff" fill-opacity=".35" stroke="#222" stroke-width="2.2"/><line x1="187" y1="97" x2="193" y2="97" stroke="#222" stroke-width="2"/><path class="eyes" d="M166 101 Q173 94 180 101 M200 101 Q207 94 214 101" fill="none" stroke="#222" stroke-width="2.2" stroke-linecap="round"/><rect x="165" y="109" width="50" height="23" rx="8" fill="#fff" stroke="#d0d0d0"/></svg>`;
+
+/* ===== 巻物④（3つの章は「まとめの巻物」を自動で作る） ===== */
+CH.forEach(c=>{if(!c.sc[4]){const qs=c.q.filter(q=>q[0]===c.ns);const q=qs[0]||c.q[0];
+  c.sc[4]={t:c.name.replace(/の.*$/,'')+'のまとめの巻物',s:'この階層の総まとめ',auto:true,
+    b:`<p>この階層で学んだことを、まとめて確認しよう。</p><table>${[1,2,3].map(i=>`<tr><td class="k">${c.sc[i].t}</td><td>${c.sc[i].s}</td></tr>`).join('')}</table><p>まよったら<b>巻物の書</b>で読み返そう！</p>`,
+    c:[q[1],'これまでの巻物を思い出そう',[q[2][0],q[2][1]]]}}});
+
+/* ===== アオイの面白コメント ===== */
+const TALK={
+walk:["英語の先生、今ごろくしゃみしてると思う。","be動詞の「be」って、なんで「ビー」なの。ハチなの？","英語圏の人、赤ちゃんのころから英語しゃべれてずるい。","この洞窟、Wi-Fi飛んでない。英語より深刻。","歩くのはいい。単語を覚えなくていいから。","ニコッ。……マスクの下も、ちゃんと笑ってるよ。","三単現の s を考えた人に会いたい。文句を言いに。","英語の「I」って、なんで大文字なの。自己主張つよすぎ。","リュック重い。辞書は入れてないのに。","迷子歴なら、だれにも負けない自信がある。","英語できなくても生きていける……と思ってた時期が、ぼくにもありました。","アルファベット26文字って、ひらがなより少ないのに、なんでこんなにむずかしいの。","地図アプリ、日本語にもどって。お願い。","単語帳って、眠くなる成分が入ってると思う。","この壁、Excuse me って言ったらどいてくれないかな。","knife の k、なんで読まないの。いる意味ある？","英語の夢を見た。字幕がなかった。こわかった。","Wednesday の d、だまってるのずるい。","ぼくの頭の中の辞書、たぶん3ページしかない。","Yes と No だけで生きていきたい。","「Repeat after me」って言われると、いまだにドキッとする。","発音記号って、暗号だと思ってた。今も思ってる。","ななめに歩けるの、ちょっと得した気分。"],
+floor:["新しいフロア。英語のにおいがする。","ここも暗い。ぼくの英語の成績みたいに。","よし、行こう。……いや、ちょっと深呼吸してから。","マップが広い。迷子の才能が光る予感。"],
+battle:["出た。英語の化身。","うわ、文法が歩いてる。","話し合いで解決できない？ ……英語で？ むり。","目をそらしたら負け。……もう、そらしたい。","ニコッ。……逃げてもいい？","かかってこい。……できれば、やさしめで。","英語さん、今日はお手やわらかに。"],
+ok:["え、合ってた？ ぼく天才では？","今の見た？ 英語が勝手に口から出た。","ニコッ。英語、ちょっとだけ味方になった。","当たった！ 今日の運、全部ここで使った気がする。","先生に言っても、たぶん信じてもらえない。","これが……実力（たまたま）。","英語、思ってたより話が通じるやつかも。","正解のときだけ、英語好き。"],
+crit:["会心の一撃！ 考える前に指が動いた！","はやっ。ぼく、今ちょっと光ってた。","スピード勝負なら、英語にも負けない。"],
+combo:["止まらない……！ ぼくの中の英語が目覚めてる！","連続正解……！ 明日、雪ふるかも。","英語ぎらいの、逆襲だ！","だれか録画して！ 二度とできないかもしれない！"],
+ng:["……英語って、こういうとこあるよね。","今のは問題が悪い。……ウソです。","くっ。英語め、また裏切ったな。","ニコッ。……顔は笑ってるけど、心は泣いてる。","まちがえた数だけ強くなる。……らしい。","知ってた。知ってたけど、指がすべった。","英語に1点あげる。ぼくは0点。"],
+herb:["ヒントの草、もぐもぐ。……苦い。でも選択肢が減った。","草に頼るのも、作戦のうち。"],
+scroll:["巻物だ。……読むの？ 今？ ……読むか。","巻物ゲット。これでカンニング……じゃなくて、勉強できる。"],
+herbget:["草ひろった。サラダにはしない。","ヒントの草。ぼくの主食になりそう。"],
+thief:["待てー！ 巻物かえせー！","巻物ドロボウ……英語ぎらいの仲間かと思ったのに。","あいつ、ぼくより足が速い。くやしい。"],
+escape:["逃げられた……。英語の単語みたいに、すぐ逃げる。","次の階で待ってろよ。……また逃げられそうだけど。","巻物ドロボウ、逃げ足だけは一流。"],
+door:["扉に穴が4つ。巻物が4つ必要ってこと？ 欲ばりな扉。","開かない。押してもダメ、引いてもダメ。英語みたい。"],
+seal:["階段に結界……。この階の巻物、まだ落ちてるっぽい。","進めない。巻物を拾えってことか。……はい。"],
+low:["HPがやばい。英語の点数くらいやばい。","ちょっと休みたい……地上の布団が恋しい。"],
+lvup:["レベルアップ！ 英語力も上がってたらいいな。","強くなった気がする。気のせいでもいい。"],
+kill:["たおした！ 英語、思い知ったか。","よし！ 文法がひとつ、ぼくのものになった。","ニコッ。今日のぼく、ちょっとかっこいい。"]};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+let UP=null;
+const ITEMS={hint:{n:'ヒントの草',d:'戦闘で選択肢を1つ消す',col:'#3fae4f',talk:['草ひろった。サラダにはしない。','ヒントの草。ぼくの主食になりそう。']},
+ heal:{n:'回復の草',d:'HPを3回復',col:'#ff7aa8',talk:['ピンクの草。……食べてだいじょうぶなやつ？','回復の草。苦くないといいな。']},
+ onigiri:{n:'おにぎり',d:'HPを全回復',col:'#ffffff',talk:['おにぎり！ ダンジョンで一番うれしいアイテム。','具は……梅かな。ツナがいいな。']},
+ sand:{n:'時の砂',d:'次の3回の戦闘で時間が止まり、正解すると必ず会心の一撃',col:'#e8c46a',talk:['時の砂。テスト中にほしかった。','時間を止められたら、英語の試験も……いや、なんでもない。']},
+ amulet:{n:'身代わりのお守り',d:'まちがえたときのダメージを1回だけ防ぐ（自動）',col:'#e03a3a',talk:['お守り。合格祈願のやつより効きそう。','まちがえても守ってくれるらしい。やさしい。']},
+ torch:{n:'たいまつ',d:'このフロアのマップが全部見える',col:'#ff9b2a',talk:['たいまつ。迷子のぼくに一番必要なやつ。','明るいって、すばらしい。']},
+ radar:{n:'巻物レーダー',d:'このフロアの巻物の場所がマップに出る',col:'#4fc3ff',talk:['巻物レーダー。これで探さなくていい。','ピコピコいってる。たぶん巻物が近い。']}};
+let S,C,map,seen,P,EN,IT,ST,ROOMS=[],recent=[],busy=true,steps=0;
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),ov=document.getElementById('ov');
+const mm=document.getElementById('mm'),mctx=mm.getContext('2d'),fx=document.getElementById('fx'),fctx=fx.getContext('2d');
+let T=40,MT=8;
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function load(){try{return JSON.parse(localStorage.getItem('aoiSave3')||'{}')}catch(e){return{}}}
+function save(o){try{localStorage.setItem('aoiSave3',JSON.stringify(Object.assign(load(),o)))}catch(e){}}
+let SV=load();SV.cl=SV.cl||{};SV.book=SV.book||[];
+function persist(){save({cl:SV.cl,book:SV.book,exp:S.exp,lv:S.lv,maxhp:S.maxhp});SV=load();SV.cl=SV.cl||{};SV.book=SV.book||[]}
+
+/* ===== 効果音 ===== */
+let AC=null;
+function snd(type){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
+  const tone=(f,st,d,tp,v)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=tp||'square';o.frequency.value=f;g.gain.setValueAtTime(v||.08,t+st);g.gain.exponentialRampToValueAtTime(.001,t+st+d);o.connect(g);g.connect(AC.destination);o.start(t+st);o.stop(t+st+d)};
+  const noise=(st,d,v)=>{const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;g.gain.value=v||.15;s.connect(g);g.connect(AC.destination);s.start(t+st)};
+  if(type==='ok'){noise(0,.12,.2);[523,659,784,1047].forEach((f,i)=>tone(f,.08+i*.06,.16))}
+  else if(type==='kill'){noise(0,.2,.25);[392,523,659,784,1047,1319].forEach((f,i)=>tone(f,.1+i*.05,.15,'sawtooth',.05))}
+  else if(type==='crit'){noise(0,.25,.3);[784,1047,1319,1568,2093].forEach((f,i)=>tone(f,.05+i*.04,.2,'square',.06))}
+  else if(type==='ng'){noise(0,.15,.25);tone(180,.05,.35,'sawtooth',.1);tone(140,.17,.4,'sawtooth',.08)}
+  else if(type==='get'){tone(880,0,.1);tone(1320,.08,.2)}
+  else if(type==='flee'){[880,660,440,330].forEach((f,i)=>tone(f,i*.06,.1,'triangle',.06))}
+  else if(type==='step'){tone(200,0,.03,'triangle',.02)}}catch(e){}}
+
+/* ===== ステージ開始・巻物の配置計画 ===== */
+function startCh(c,withStory){
+  C=CH[c];const F=C.floors;
+  const floorOf={};for(let i=1;i<=NS;i++)floorOf[i]=F>=5?i:[1,1,2,3][i-1];
+  const carried=new Set([2]);if(Math.random()<.5)carried.add(3);
+  const cpos={};carried.forEach(i=>cpos[i]=floorOf[i]);
+  S={ch:c,floor:0,hp:SV.maxhp||5,maxhp:SV.maxhp||5,light:2.2,exp:SV.exp||0,lv:SV.lv||1,scrolls:Array(NS+1).fill(0),turn:0,bossTalk:0,combo:0,downs:0,floorOf,carried,cpos,fl:{},visited:{1:1},
+    bag:{hint:1,heal:1,onigiri:0,sand:0,amulet:0,torch:0,radar:0},sandN:0};
+  enterFloor(1,'start');
+  if(withStory)story(C.intro,floorMsg);else floorMsg();
+}
+const nGot=()=>[1,2,3,4].filter(i=>S.scrolls[i]).length;
+function depthLabel(n){n=n||S.floor;if(C.part===2)return `${C.place} ${n}F`;if(C.part===3)return `${C.place} ${n}`;return C.depth?`地下${C.depth-(n-1)*40}m`:`B${n}F`}
+function isLast(){return S.floor===C.floors}
+function groundLeft(){return IT.some(i=>i.k==='scroll')}
+function thievesHere(){return [1,2,3,4].some(i=>!S.scrolls[i]&&S.carried.has(i)&&S.cpos[i]===S.floor)}
+function scrollsHere(){return groundLeft()||thievesHere()}
+function leftCount(){return IT.filter(i=>i.k==='scroll').length+[1,2,3,4].filter(i=>!S.scrolls[i]&&S.carried.has(i)&&S.cpos[i]===S.floor).length}
+function floorMsg(){
+  const n=leftCount(),th=thievesHere();
+  let m=`${depthLabel()}　巻物 <b>${nGot()}/4</b>。`;
+  if(n)m+=`この階の巻物 <b>あと${n}本</b>。`;else m+=isLast()?'':'この階の巻物はもうない。';
+  if(th)m+=`<b>レーダーに巻物ドロボウの反応！</b>`;
+  if(isLast())m+=`奥の<b>扉</b>は巻物4つで開く。`;
+  say(m);aoi(th?pick(TALK.thief):pick(TALK.floor));
+}
+/* ===== マップ生成（36×36・毎回ランダム） ===== */
+/* フロアは一度作ったら保存され、上り階段・下り階段で行き来できる */
+function makeFloor(n){
+  const last=n===C.floors;
+  let m,rooms,order;
+  for(let tries=0;tries<20;tries++){
+  m=[...Array(H)].map(()=>Array(W).fill(0));
+  const nRooms=last?R(8,10):R(10,14);
+  const cells=shuffle([...Array(36).keys()]).slice(0,nRooms);
+  rooms=cells.map(c=>{const cx=c%6,cy=Math.floor(c/6);const w=R(2,4),h=R(2,4);
+    const x=cx*6+1+R(0,4-w),y=cy*6+1+R(0,4-h);
+    for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)m[j][i]=1;return{x,y,w,h,cx:x+Math.floor(w/2),cy:y+Math.floor(h/2),deg:0,link:new Set()}});
+  const dig=(a,b)=>{if(a===b||a.link.has(b))return;a.link.add(b);b.link.add(a);a.deg++;b.deg++;let x=a.cx,y=a.cy;const hf=Math.random()<.5;
+    const hz=()=>{while(x!==b.cx){x+=Math.sign(b.cx-x);if(!m[y][x])m[y][x]=2}};const vt=()=>{while(y!==b.cy){y+=Math.sign(b.cy-y);if(!m[y][x])m[y][x]=2}};
+    if(hf){hz();vt()}else{vt();hz()}};
+  order=[rooms[0]];const rest=rooms.slice(1);
+  while(rest.length){const l=order[order.length-1];rest.sort((a,b)=>Math.hypot(a.cx-l.cx,a.cy-l.cy)-Math.hypot(b.cx-l.cx,b.cy-l.cy));order.push(rest.shift())}
+  for(let i=0;i<order.length-1;i++)dig(order[i],order[i+1]);
+  for(let k=0;k<R(4,7);k++){const a=pick(order),b=pick(order);if(Math.hypot(a.cx-b.cx,a.cy-b.cy)<14)dig(a,b)}
+  // 行き止まりの部屋をなくす：つながりが1本だけの部屋は、もう1つ近い部屋とつなぐ
+  for(const r of rooms){if(r.deg<2){const near=rooms.filter(o=>o!==r&&!r.link.has(o)).sort((a,b)=>Math.hypot(a.cx-r.cx,a.cy-r.cy)-Math.hypot(b.cx-r.cx,b.cy-r.cy));if(near[0])dig(r,near[0])}}
+  // 全部の床がつながっているか確認
+  const fl=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(m[y][x])fl.push([x,y]);
+  const seenB=new Set([rooms[0].cx+','+rooms[0].cy]),q=[[rooms[0].cx,rooms[0].cy]];
+  while(q.length){const [x,y]=q.shift();for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(m[ny]&&m[ny][nx]&&!seenB.has(nx+','+ny)){seenB.add(nx+','+ny);q.push([nx,ny])}}}
+  if(seenB.size===fl.length)break}
+  const used=new Set();const key=(x,y)=>x+','+y;
+  const freeIn=r=>{for(let k=0;k<60;k++){const x=R(r.x,r.x+r.w-1),y=R(r.y,r.y+r.h-1);if(!used.has(key(x,y))){used.add(key(x,y));return{x,y}}}return null};
+  const freeAny=list=>{for(const r of shuffle(list.slice())){const p=freeIn(r);if(p)return p}for(let k=0;k<500;k++){const x=R(0,W-1),y=R(0,H-1);if(m[y][x]&&!used.has(key(x,y))){used.add(key(x,y));return{x,y}}}return null};
+  const start=order[0];const sp=freeIn(start);
+  const byFar=order.slice(1).sort((a,b)=>Math.hypot(b.cx-start.cx,b.cy-start.cy)-Math.hypot(a.cx-start.cx,a.cy-start.cy));
+  const farHalf=byFar.slice(0,Math.max(3,Math.ceil(byFar.length*.6)));
+  const ST=freeAny([byFar[0]]);ST.door=last;
+  const IT=[],EN=[];
+  for(let i=1;i<=NS;i++){if(S.scrolls[i]||S.carried.has(i)||S.floorOf[i]!==n)continue;const p=freeAny(farHalf);if(p)IT.push({...p,k:'scroll',g:i,rev:false})}
+  for(let i=0;i<R(3,5);i++){const p=freeAny(order);if(p)IT.push({...p,k:pickItem()})}
+  const ne=last?6:R(8,10);
+  for(let i=0;i<ne;i++){const p=freeAny(order.slice(1));if(!p||Math.max(Math.abs(p.x-sp.x),Math.abs(p.y-sp.y))<5)continue;EN.push({...p,g:pickGn(n),hp:1,stun:0})}
+  if(last)EN.push({x:ST.x,y:ST.y,g:0,hp:3,max:3,stun:0,boss:true});
+  return {map:m,seen:[...Array(H)].map(()=>Array(W).fill(false)),IT,EN,ST,UP:null,start:sp,rooms:rooms,radar:false};
+}
+function saveFloor(){const f=S.fl[S.floor];if(!f)return;f.EN=EN.filter(e=>!e.thief);f.IT=IT}
+function enterFloor(n,how){saveFloor();S.floor=n;if(!S.fl[n])S.fl[n]=makeFloor(n);const f=S.fl[n];
+  map=f.map;seen=f.seen;IT=f.IT;EN=f.EN;ST=f.ST;UP=f.UP;ROOMS=f.rooms;
+  const pos=how==='up'?f.ST:how==='down'?(f.UP||f.start):f.start;P={x:pos.x,y:pos.y};
+  EN.forEach(e=>{if(Math.max(Math.abs(e.x-P.x),Math.abs(e.y-P.y))<=1&&!e.boss)e.stun=3});
+  for(let i=1;i<=NS;i++){if(S.scrolls[i]||!S.carried.has(i)||S.cpos[i]!==n)continue;const p=farTile(9);if(p)EN.push({...p,thief:true,sid:i,g:Math.min(i,C.ns),hp:1,stun:0})}
+  look();hud();showHint(true);}
+function farTile(d){const c=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(map[y][x]&&Math.hypot(x-P.x,y-P.y)>d&&!enemyAt(x,y)&&!(x===ST.x&&y===ST.y)&&!(UP&&x===UP.x&&y===UP.y))c.push({x,y});return c.length?pick(c):null}
+function pickItem(){const w=[['hint',28],['heal',20],['onigiri',8],['sand',11],['amulet',11],['torch',11],['radar',11]];let r=Math.random()*100;for(const [k,v] of w){if((r-=v)<0)return k}return 'hint'}
+function pickGn(n){const m=Math.min(n===C.floors?C.ns:n,C.ns);return Math.random()<.55?m:R(1,m)}
+function pickG(){return pickGn(S.floor)}
+function roomAt(x,y){return ROOMS.find(r=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h)}
+function look(){const r=roomAt(P.x,P.y);
+  if(r)for(let y=r.y-1;y<=r.y+r.h;y++)for(let x=r.x-1;x<=r.x+r.w;x++)if(seen[y]&&seen[y][x]!==undefined)seen[y][x]=true;
+  for(let y=P.y-4;y<=P.y+4;y++)for(let x=P.x-4;x<=P.x+4;x++)if(seen[y]&&seen[y][x]!==undefined&&Math.hypot(x-P.x,y-P.y)<=S.light)seen[y][x]=true}
+function vis(x,y){if(Math.hypot(x-P.x,y-P.y)<=S.light)return true;const r=roomAt(P.x,P.y);return !!r&&x>=r.x-1&&x<=r.x+r.w&&y>=r.y-1&&y<=r.y+r.h}
+function hud(){
+  document.getElementById('fl').textContent=depthLabel();
+  document.getElementById('hp').textContent=`${Math.max(0,S.hp)}/${S.maxhp}`;document.getElementById('hpb').style.width=Math.max(0,S.hp/S.maxhp*100)+'%';
+  document.getElementById('lv').textContent='Lv '+S.lv;
+  document.getElementById('sc').innerHTML=[1,2,3,4].map(i=>`<span class="${S.scrolls[i]?'on':''}">${NUM[i-1]}</span>`).join('');
+  const nb=Object.values(S.bag).reduce((a,b)=>a+b,0);
+  document.getElementById('hb').textContent=`持ち物 ${nb}　EXP ${S.exp}${S.sandN?'　⏳'+S.sandN:''}${S.bag.amulet?'　お守り':''}`;
+}
+function say(h){document.getElementById('sys').innerHTML=h}
+function aoi(t){document.getElementById('com').textContent=t}
+function showHint(on){document.getElementById('hint').style.opacity=on&&S&&S.turn<3?1:0}
+
+/* ===== 画面サイズ ===== */
+function resize(){const app=document.getElementById('app');const w=app.clientWidth-16;const hTop=Math.floor(app.clientHeight*0.43);
+  VW=9;T=Math.floor(w/VW);VH=Math.max(5,Math.floor(hTop/T));if(VH%2===0)VH--;
+  const d=window.devicePixelRatio||1;
+  cv.width=T*VW*d;cv.height=T*VH*d;cv.style.width=T*VW+'px';cv.style.height=T*VH+'px';ctx.setTransform(d,0,0,d,0,0);
+  const b=document.getElementById('bottom');MT=Math.max(4,Math.floor(Math.min((b.clientWidth-10)/W,(b.clientHeight-10)/H)));
+  mm.width=MT*W*d;mm.height=MT*H*d;mm.style.width=MT*W+'px';mm.style.height=MT*H+'px';mctx.setTransform(d,0,0,d,0,0);
+  fx.width=app.clientWidth*d;fx.height=app.clientHeight*d;fx.style.width=app.clientWidth+'px';fx.style.height=app.clientHeight+'px';fctx.setTransform(d,0,0,d,0,0);
+  const f=document.getElementById('face').getContext('2d');f.fillStyle='#3a4a35';f.fillRect(0,0,84,84);drawHero(f,-12,6,104,0);}
+window.addEventListener('resize',resize);
+
+function drawHero(c,ox,oy,T,t){const s=T/24;oy+=Math.sin(t/220)*0.7*s;
+  c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(ox+12*s,oy+23*s,7*s,2*s,0,0,7);c.fill();
+  c.fillStyle='#1f1f1f';c.fillRect(ox+5*s,oy+12*s,14*s,8*s);
+  c.fillStyle='#4a4f5a';c.fillRect(ox+8.5*s,oy+19.5*s,3*s,3.5*s);c.fillRect(ox+12.5*s,oy+19.5*s,3*s,3.5*s);
+  c.fillStyle='#fff';c.fillRect(ox+7.5*s,oy+12*s,9*s,8*s);
+  c.fillStyle='#1f1f1f';c.fillRect(ox+8.2*s,oy+12*s,1.3*s,7.5*s);c.fillRect(ox+14.5*s,oy+12*s,1.3*s,7.5*s);
+  c.fillStyle='#f2c9a5';c.beginPath();c.arc(ox+12*s,oy+8*s,6.3*s,0,7);c.fill();
+  c.fillStyle='#b3a79f';c.fillRect(ox+5.7*s,oy+6.3*s,1.3*s,3.2*s);c.fillRect(ox+17*s,oy+6.3*s,1.3*s,3.2*s);
+  c.fillStyle='#2a2320';c.beginPath();c.moveTo(ox+5.6*s,oy+6.8*s);c.quadraticCurveTo(ox+5.3*s,oy+1.2*s,ox+12*s,oy+1.2*s);c.quadraticCurveTo(ox+18.7*s,oy+1.2*s,ox+18.4*s,oy+6.8*s);
+  c.lineTo(ox+16.6*s,oy+6.5*s);c.quadraticCurveTo(ox+13.6*s,oy+6*s,ox+12.3*s,oy+3.6*s);c.lineTo(ox+11.7*s,oy+3.6*s);c.quadraticCurveTo(ox+10.4*s,oy+6*s,ox+7.4*s,oy+6.5*s);c.closePath();c.fill();
+  c.strokeStyle='#111';c.lineWidth=Math.max(1,.75*s);c.strokeRect(ox+7.2*s,oy+7.2*s,4.1*s,2*s);c.strokeRect(ox+12.7*s,oy+7.2*s,4.1*s,2*s);
+  c.beginPath();c.moveTo(ox+8.2*s,oy+8.6*s);c.quadraticCurveTo(ox+9.25*s,oy+7.6*s,ox+10.3*s,oy+8.6*s);c.moveTo(ox+13.7*s,oy+8.6*s);c.quadraticCurveTo(ox+14.75*s,oy+7.6*s,ox+15.8*s,oy+8.6*s);c.lineWidth=Math.max(1,.5*s);c.stroke();
+  c.fillStyle='#fff';c.fillRect(ox+9.2*s,oy+10*s,5.6*s,3*s);}
+function drawEnemy(c,k,ox,oy,T,t,col){const s=T/24,cx=ox+12*s;
+  c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(cx,oy+22.5*s,7*s,2*s,0,0,7);c.fill();
+  oy+=Math.sin(t/260+ox)*0.8*s;
+  if(k===1||k===5){const big=k===5;c.fillStyle=col;c.beginPath();c.ellipse(cx,oy+16*s,(big?10:8)*s,(big?7.5:6)*s,0,0,7);c.fill();
+    c.beginPath();c.moveTo(cx-6*s,oy+13*s);c.quadraticCurveTo(cx,oy+(big?4:6)*s,cx+6*s,oy+13*s);c.fill();
+    c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.ellipse(cx-3*s,oy+11*s,2*s,1.2*s,-.5,0,7);c.fill();
+    c.fillStyle='#fff';c.beginPath();c.arc(cx-3*s,oy+14*s,1.8*s,0,7);c.arc(cx+3*s,oy+14*s,1.8*s,0,7);c.fill();
+    c.fillStyle='#111';c.beginPath();c.arc(cx-3*s,oy+14.3*s,.9*s,0,7);c.arc(cx+3*s,oy+14.3*s,.9*s,0,7);c.fill();
+    if(big){c.fillStyle='#f5c542';c.beginPath();c.moveTo(cx-5*s,oy+8*s);c.lineTo(cx-5*s,oy+3*s);c.lineTo(cx-2.5*s,oy+5.5*s);c.lineTo(cx,oy+2*s);c.lineTo(cx+2.5*s,oy+5.5*s);c.lineTo(cx+5*s,oy+3*s);c.lineTo(cx+5*s,oy+8*s);c.closePath();c.fill()}}
+  else if(k===2){const f=Math.sin(t/90)*2*s;c.fillStyle=col;c.beginPath();c.moveTo(cx-3*s,oy+11*s);c.lineTo(cx-11*s,oy+7*s+f);c.lineTo(cx-8*s,oy+15*s);c.closePath();c.moveTo(cx+3*s,oy+11*s);c.lineTo(cx+11*s,oy+7*s+f);c.lineTo(cx+8*s,oy+15*s);c.closePath();c.fill();
+    c.beginPath();c.arc(cx,oy+12*s,4.5*s,0,7);c.fill();c.fillStyle='#ff5a5a';c.fillRect(cx-2.5*s,oy+11*s,1.6*s,1.6*s);c.fillRect(cx+1*s,oy+11*s,1.6*s,1.6*s)}
+  else if(k===3){c.fillStyle=col;c.fillRect(cx-7*s,oy+9*s,14*s,12*s);c.globalAlpha=.8;c.fillRect(cx-5*s,oy+3*s,10*s,7*s);c.globalAlpha=1;
+    c.fillStyle='#ffd23f';c.fillRect(cx-3.5*s,oy+5.5*s,2*s,2*s);c.fillRect(cx+1.5*s,oy+5.5*s,2*s,2*s);c.fillStyle='rgba(0,0,0,.35)';c.fillRect(cx-6*s,oy+21*s,4*s,2*s);c.fillRect(cx+2*s,oy+21*s,4*s,2*s)}
+  else if(k===4){c.globalAlpha=.8+.15*Math.sin(t/300);c.fillStyle=col;c.beginPath();c.arc(cx,oy+10*s,6.5*s,Math.PI,0);c.lineTo(cx+6.5*s,oy+19*s);
+    for(let i=0;i<4;i++){c.lineTo(cx+6.5*s-(i*2+1)*1.625*s,oy+(i%2?19:21)*s)}c.lineTo(cx-6.5*s,oy+19*s);c.closePath();c.fill();c.globalAlpha=1;
+    c.fillStyle='#223';c.beginPath();c.ellipse(cx-2.3*s,oy+10*s,1*s,1.6*s,0,0,7);c.ellipse(cx+2.3*s,oy+10*s,1*s,1.6*s,0,0,7);c.fill()}
+  else if(k===6){ // 巻物ドロボウ
+    const run=Math.sin(t/80)*1.2*s;
+    c.fillStyle='#f0dca0';c.save();c.translate(cx+5*s,oy+9*s);c.rotate(-.6);c.fillRect(-1.5*s,-6*s,3*s,12*s);c.fillStyle='#8b1e14';c.fillRect(-2*s,-6.5*s,4*s,1.4*s);c.fillRect(-2*s,5.2*s,4*s,1.4*s);c.restore();
+    c.fillStyle='#7a5a3a';c.beginPath();c.ellipse(cx,oy+15*s,6.5*s,6*s,0,0,7);c.fill();
+    c.beginPath();c.arc(cx-5*s,oy+9.5*s,2*s,0,7);c.arc(cx+5*s,oy+9.5*s,2*s,0,7);c.fill();
+    c.fillStyle='#2a2a2a';c.fillRect(cx-6.5*s,oy+12*s,13*s,3*s);
+    c.fillStyle='#fff';c.beginPath();c.arc(cx-2.5*s,oy+13.5*s,1.2*s,0,7);c.arc(cx+2.5*s,oy+13.5*s,1.2*s,0,7);c.fill();
+    c.fillStyle='#e8d0b0';c.beginPath();c.ellipse(cx,oy+18*s,3.5*s,2.5*s,0,0,7);c.fill();
+    c.fillStyle='#5a3f26';c.fillRect(cx-4*s,oy+20*s+run,2.5*s,2.5*s);c.fillRect(cx+1.5*s,oy+20*s-run,2.5*s,2.5*s)}}
+function eKind(e){return e.boss?[5,C.boss.col]:e.thief?[6,'']:[C.kinds[e.g-1],C.cols[e.g-1]]}
+function eName(e){return e.boss?C.boss.name:e.thief?'巻物ドロボウ':C.en[e.g-1]}
+
+/* ===== パーティクル ===== */
+let PT=[];
+function burst(x,y,n,cols,power){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=(power||7)*(.4+Math.random());
+  PT.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3,life:60+Math.random()*30,c:pick(cols),s:3+Math.random()*5,star:Math.random()<.4,rot:Math.random()*6})}}
+function drawFX(){fctx.clearRect(0,0,fx.width,fx.height);PT=PT.filter(p=>p.life>0);
+  for(const p of PT){p.x+=p.vx;p.y+=p.vy;p.vy+=.25;p.vx*=.98;p.life--;p.rot+=.2;fctx.globalAlpha=Math.min(1,p.life/30);fctx.fillStyle=p.c;
+    if(p.star){fctx.save();fctx.translate(p.x,p.y);fctx.rotate(p.rot);fctx.beginPath();for(let i=0;i<10;i++){const r=i%2?p.s*.45:p.s*1.2;fctx.lineTo(Math.cos(i*Math.PI/5)*r,Math.sin(i*Math.PI/5)*r)}fctx.closePath();fctx.fill();fctx.restore()}
+    else fctx.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s*.6)}fctx.globalAlpha=1}
+const RAINBOW=['#ff6b4a','#ffd23f','#7ee081','#6fd3ff','#c38cff','#ffffff','#ff8fc7'];
+function relPos(el){const a=document.getElementById('app').getBoundingClientRect(),r=el.getBoundingClientRect();return[r.left-a.left+r.width/2,r.top-a.top+r.height/2]}
+
+/* ===== 描画（シレン風：部屋は明るく、通路は暗い） ===== */
+function lighten(h,a){const n=parseInt(h.slice(1),16);const r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.round(v+(255-v)*a);return `rgb(${f(r)},${f(g)},${f(b)})`}
+function darken(h,a){const n=parseInt(h.slice(1),16);const r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.round(v*(1-a));return `rgb(${f(r)},${f(g)},${f(b)})`}
+function draw(t){
+  if(map&&S&&C){
+  const fl=lighten(C.pal[0],.5),fd=lighten(C.pal[1],.42),wl=lighten(C.pal[2],.3),wt=lighten(C.pal[3],.45),wf=darken(C.pal[2],.1),cr=lighten(C.pal[0],.3);
+  ctx.fillStyle='#14120e';ctx.fillRect(0,0,T*VW,T*VH);
+  CX=Math.max(0,Math.min(W-VW,P.x-(VW-1)/2));CY=Math.max(0,Math.min(H-VH,P.y-(VH-1)/2));
+  ctx.save();ctx.translate(-CX*T,-CY*T);
+  for(let y=CY;y<CY+VH;y++)for(let x=CX;x<CX+VW;x++){if(!seen[y]||!seen[y][x])continue;const px=x*T,py=y*T;
+    if(map[y][x]){ctx.fillStyle=map[y][x]===2?cr:fl;ctx.fillRect(px,py,T,T);
+      ctx.fillStyle=fd;const h=(x*73+y*37)%7;if(h<2){ctx.fillRect(px+T*.2,py+T*.3,T*.1,T*.1);ctx.fillRect(px+T*.62,py+T*.62,T*.08,T*.08)}
+      if(h===3){ctx.strokeStyle='rgba(60,110,40,.55)';ctx.lineWidth=Math.max(1,T*.04);ctx.beginPath();ctx.moveTo(px+T*.3,py+T*.75);ctx.lineTo(px+T*.26,py+T*.55);ctx.moveTo(px+T*.36,py+T*.75);ctx.lineTo(px+T*.4,py+T*.52);ctx.moveTo(px+T*.33,py+T*.75);ctx.lineTo(px+T*.33,py+T*.5);ctx.stroke()}
+      ctx.strokeStyle='rgba(0,0,0,.08)';ctx.lineWidth=1;ctx.strokeRect(px+.5,py+.5,T-1,T-1)}
+    else{ctx.fillStyle=wl;ctx.fillRect(px,py,T,T);
+      if(map[y+1]&&map[y+1][x]){ctx.fillStyle=wf;ctx.fillRect(px,py+T*.55,T,T*.45);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(px,py+T*.95,T,T*.05)}
+      ctx.fillStyle=wt;ctx.fillRect(px+T*.08,py+T*.08,T*.35,T*.18);ctx.fillRect(px+T*.55,py+T*.3,T*.3,T*.14)}
+    if(!vis(x,y)){ctx.fillStyle='rgba(8,8,12,.5)';ctx.fillRect(px,py,T,T)}
+    else if(!roomAt(P.x,P.y)){const d=Math.hypot(x-P.x,y-P.y)/S.light;if(d>.6){ctx.fillStyle=`rgba(8,8,12,${(d-.6)*.8})`;ctx.fillRect(px,py,T,T)}}}
+  if(seen[ST.y][ST.x])drawExit(ctx,ST.x*T,ST.y*T,T,t);
+  if(UP&&seen[UP.y][UP.x])drawUp(ctx,UP.x*T,UP.y*T,T);
+  for(const it of IT){const v=vis(it.x,it.y);if(!v&&!it.rev)continue;drawItem(ctx,it,it.x*T,it.y*T,T,t,v)}
+  for(const e of EN){if(!vis(e.x,e.y))continue;const [k,col]=eKind(e);if(e.boss&&C.boss.hero){ctx.save();ctx.globalAlpha=.85;drawHero(ctx,e.x*T,e.y*T,T,t+500);ctx.fillStyle='rgba(60,60,60,.55)';ctx.fillRect(e.x*T+T*.2,e.y*T,T*.6,T*.95);ctx.restore()}else drawEnemy(ctx,k,e.x*T,e.y*T,T,t,col);
+    if(e.stun){ctx.fillStyle='#ffd23f';ctx.font=`bold ${T*.4}px sans-serif`;ctx.fillText('?',e.x*T+T*.7,e.y*T+T*.35)}}
+  drawHero(ctx,P.x*T,P.y*T,T,t);ctx.restore();
+  drawMini(t);}
+  drawFX();
+  requestAnimationFrame(draw);
+}
+function drawExit(c,px,py,T,t){
+  if(ST.door){const open=nGot()>=4;c.fillStyle='#5a2e14';c.fillRect(px+T*.1,py+T*.05,T*.8,T*.9);c.fillStyle=open?'#ffe14d':'#8b5a2b';c.fillRect(px+T*.16,py+T*.12,T*.68,T*.78);
+    for(let i=0;i<4;i++){const on=S.scrolls[i+1];c.fillStyle=on?`rgba(255,240,150,${.7+.3*Math.sin(t/150)})`:'#2a1a0a';c.beginPath();c.arc(px+T*(.3+(i%2)*.4),py+T*(.32+Math.floor(i/2)*.32),T*.08,0,7);c.fill()}}
+  else{const ok=!scrollsHere();c.fillStyle='#e8cf8f';for(let i=0;i<4;i++)c.fillRect(px+T*.15+i*T*.08,py+T*(.2+i*.17),T*(.7-i*.16),T*.12);
+    c.fillStyle='#fff';c.font=`bold ${T*.22}px sans-serif`;c.fillText('下',px+T*.06,py+T*.24);
+    if(!ok){c.strokeStyle=`rgba(190,120,255,${.5+.4*Math.sin(t/160)})`;c.lineWidth=T*.07;c.strokeRect(px+T*.08,py+T*.08,T*.84,T*.84);c.beginPath();c.moveTo(px+T*.1,py+T*.1);c.lineTo(px+T*.9,py+T*.9);c.moveTo(px+T*.9,py+T*.1);c.lineTo(px+T*.1,py+T*.9);c.stroke()}}}
+function drawUp(c,px,py,T){c.fillStyle='#bfe0ff';for(let i=0;i<4;i++)c.fillRect(px+T*.15+(3-i)*T*.08,py+T*(.2+i*.17),T*(.7-(3-i)*.16),T*.12);c.fillStyle='#fff';c.font=`bold ${T*.22}px sans-serif`;c.fillText('上',px+T*.06,py+T*.24)}
+function drawItem(c,it,px,py,T,t,v){const k=it.k;
+  if(k==='scroll'){const g=.5+.5*Math.sin(t/200);c.fillStyle=`rgba(255,230,120,${.25+.3*g})`;c.beginPath();c.arc(px+T/2,py+T/2,T*(it.rev&&!v?.7:.45),0,7);c.fill();
+    c.fillStyle='#f0dca0';c.fillRect(px+T*.2,py+T*.32,T*.6,T*.36);c.fillStyle='#8b1e14';c.fillRect(px+T*.14,py+T*.26,T*.1,T*.48);c.fillRect(px+T*.76,py+T*.26,T*.1,T*.48)}
+  else if(k==='hint'||k==='heal'){c.fillStyle=k==='hint'?'#3fae4f':'#ff7aa8';c.beginPath();c.ellipse(px+T*.38,py+T*.5,T*.14,T*.28,-.5,0,7);c.ellipse(px+T*.62,py+T*.5,T*.14,T*.28,.5,0,7);c.fill();c.fillStyle='#2a6a2a';c.fillRect(px+T*.48,py+T*.6,T*.04,T*.2)}
+  else if(k==='onigiri'){c.fillStyle='#fff';c.beginPath();c.moveTo(px+T*.5,py+T*.2);c.lineTo(px+T*.82,py+T*.75);c.lineTo(px+T*.18,py+T*.75);c.closePath();c.fill();c.fillStyle='#1f3a2a';c.fillRect(px+T*.34,py+T*.55,T*.32,T*.2)}
+  else if(k==='sand'){c.fillStyle='#8b5a2b';c.fillRect(px+T*.28,py+T*.18,T*.44,T*.06);c.fillRect(px+T*.28,py+T*.76,T*.44,T*.06);c.fillStyle='rgba(200,230,255,.8)';c.beginPath();c.moveTo(px+T*.32,py+T*.24);c.lineTo(px+T*.68,py+T*.24);c.lineTo(px+T*.5,py+T*.5);c.lineTo(px+T*.68,py+T*.76);c.lineTo(px+T*.32,py+T*.76);c.lineTo(px+T*.5,py+T*.5);c.closePath();c.fill();c.fillStyle='#e8c46a';c.beginPath();c.moveTo(px+T*.4,py+T*.76);c.lineTo(px+T*.6,py+T*.76);c.lineTo(px+T*.5,py+T*.6);c.fill()}
+  else if(k==='amulet'){c.fillStyle='#d42a2a';c.fillRect(px+T*.32,py+T*.3,T*.36,T*.48);c.fillStyle='#ffe14d';c.fillRect(px+T*.4,py+T*.4,T*.2,T*.06);c.fillRect(px+T*.4,py+T*.52,T*.2,T*.06);c.strokeStyle='#ffe14d';c.lineWidth=2;c.beginPath();c.arc(px+T*.5,py+T*.26,T*.08,Math.PI,0);c.stroke()}
+  else if(k==='torch'){c.fillStyle='#7a4a22';c.fillRect(px+T*.46,py+T*.4,T*.08,T*.42);const f=Math.sin(t/90)*T*.03;c.fillStyle='#ff9b2a';c.beginPath();c.ellipse(px+T*.5,py+T*.32+f,T*.12,T*.18,0,0,7);c.fill();c.fillStyle='#ffe14d';c.beginPath();c.ellipse(px+T*.5,py+T*.36+f,T*.06,T*.1,0,0,7);c.fill()}
+  else if(k==='radar'){const g=.6+.4*Math.sin(t/150);c.fillStyle=`rgba(79,195,255,${g})`;c.beginPath();c.moveTo(px+T*.5,py+T*.2);c.lineTo(px+T*.75,py+T*.5);c.lineTo(px+T*.5,py+T*.8);c.lineTo(px+T*.25,py+T*.5);c.closePath();c.fill();c.strokeStyle='#fff';c.lineWidth=1.5;c.stroke()}}
+function drawMini(t){
+  const m=MT,c=mctx;c.clearRect(0,0,m*W,m*H);const f=S.fl[S.floor];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!seen[y][x]||!map[y][x])continue;
+    c.fillStyle=vis(x,y)?'rgba(120,170,240,.9)':'rgba(70,110,180,.75)';c.fillRect(x*m+.5,y*m+.5,m-1,m-1)}
+  c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=1;c.strokeRect(CX*m+.5,CY*m+.5,VW*m-1,VH*m-1);
+  if(seen[ST.y][ST.x]){c.strokeStyle='#fff';c.lineWidth=2;c.strokeRect(ST.x*m+1,ST.y*m+1,m-2,m-2);if((ST.door&&nGot()>=4)||(!ST.door&&!scrollsHere())){c.fillStyle='#ffe14d';c.fillRect(ST.x*m+2,ST.y*m+2,m-4,m-4)}}
+  if(UP&&seen[UP.y][UP.x]){c.strokeStyle='#bfe0ff';c.lineWidth=2;c.strokeRect(UP.x*m+1,UP.y*m+1,m-2,m-2)}
+  for(const it of IT){const show=seen[it.y][it.x]||it.rev||(f.radar&&it.k==='scroll');if(!show)continue;
+    c.fillStyle=it.k==='scroll'?`rgba(255,225,77,${(it.rev||f.radar)?.6+.4*Math.sin(t/150):1})`:'#4fe08a';
+    c.beginPath();c.arc(it.x*m+m/2,it.y*m+m/2,m*(it.k==='scroll'?.65:.4),0,7);c.fill()}
+  for(const e of EN){if(e.thief){const b=.5+.5*Math.sin(t/110);c.fillStyle=`rgba(255,150,40,${.5+.5*b})`;c.beginPath();c.arc(e.x*m+m/2,e.y*m+m/2,m*(.7+.5*b),0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=1;c.stroke();continue}
+    if(!vis(e.x,e.y))continue;c.fillStyle=e.boss?'#ff2020':'#ff5050';c.beginPath();c.arc(e.x*m+m/2,e.y*m+m/2,m*(e.boss?.8:.5),0,7);c.fill()}
+  const bl=.55+.45*Math.sin(t/120);c.fillStyle=`rgba(255,255,255,${bl})`;c.beginPath();c.arc(P.x*m+m/2,P.y*m+m/2,m*.75,0,7);c.fill();
+  c.strokeStyle='#ffe14d';c.lineWidth=2;c.stroke();
+}
+/* ===== 移動（8方向・角抜けなし） ===== */
+function enemyAt(x,y){return EN.find(e=>e.x===x&&e.y===y)}
+function passable(x,y){return map[y]&&map[y][x]}
+function canStep(x,y,dx,dy){if(!passable(x+dx,y+dy))return false;if(dx&&dy&&(!passable(x+dx,y)||!passable(x,y+dy)))return false;return true}
+function move(dx,dy){if(busy)return false;
+  if(dx||dy){if(!canStep(P.x,P.y,dx,dy))return false;const nx=P.x+dx,ny=P.y+dy;const e=enemyAt(nx,ny);
+    if(e){if(e.boss&&!S.bossTalk){S.bossTalk=1;story(C.bt,()=>battle(e))}else battle(e);return false}P.x=nx;P.y=ny}
+  look();showHint(false);steps++;snd('step');
+  const it=IT.find(i=>i.x===P.x&&i.y===P.y);
+  if(it){IT.splice(IT.indexOf(it),1);const [px,py]=relPos(cv);
+    if(it.k==='scroll'){burst(px,py,40,['#f0dca0','#ffe14d','#ffffff'],6);snd('get');openScroll(S.ch,it.g,true);return false}
+    S.bag[it.k]++;snd('get');burst(px,py,20,[ITEMS[it.k].col,'#fff'],4);say(`<b>${ITEMS[it.k].n}</b>をひろった！（${ITEMS[it.k].d}）`);aoi(pick(ITEMS[it.k].talk));hud()}
+  if((dx||dy)&&UP&&P.x===UP.x&&P.y===UP.y){upAsk();return false}
+  if((dx||dy)&&P.x===ST.x&&P.y===ST.y){
+    if(ST.door){if(nGot()>=4){stairs();return false}say(`<b>扉</b>には巻物をはめる穴が4つある。いま <b>${nGot()}/4</b>。${[1,2,3,4].filter(i=>!S.scrolls[i]&&S.carried.has(i)&&S.cpos[i]!==S.floor).length?'巻物ドロボウが<b>別の階</b>に持っている巻物もある。':''}`);aoi(pick(TALK.door))}
+    else{if(!scrollsHere()){stairs();return false}say(`階段に<b>結界</b>がはられている。この階の巻物 <b>あと${leftCount()}本</b>${thievesHere()?'（巻物ドロボウが持っている分もふくむ）':''}。`);aoi(pick(TALK.seal))}}
+  else if(steps%18===0)aoi(S.hp<=2?pick(TALK.low):pick(TALK.walk));
+  enemyTurn();hud();return !busy;
+}
+function respawn(){S.turn++;if(S.turn%14)return;
+  if(EN.filter(e=>!e.boss&&!e.thief).length>=(isLast()?6:11))return;
+  for(let k=0;k<80;k++){const x=R(0,W-1),y=R(0,H-1);if(!map[y][x]||enemyAt(x,y)||(x===P.x&&y===P.y)||Math.hypot(x-P.x,y-P.y)<8)continue;
+    if(IT.some(i=>i.x===x&&i.y===y)||(x===ST.x&&y===ST.y)||(UP&&x===UP.x&&y===UP.y))continue;EN.push({x,y,g:pickG(),hp:1,stun:0});return}}
+const DIRS=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+function enemyTurn(){respawn();
+  for(const e of EN){if(e.boss)continue;if(e.stun){e.stun--;continue}
+    const dx=P.x-e.x,dy=P.y-e.y,d=Math.max(Math.abs(dx),Math.abs(dy));
+    if(e.thief){ // 巻物ドロボウは逃げる（ときどき立ち止まる）
+      if(d<=5&&Math.random()<.8){let best=null,bd=-1;for(const [mx,my] of shuffle(DIRS.slice())){if(!canStep(e.x,e.y,mx,my)||enemyAt(e.x+mx,e.y+my)||(e.x+mx===P.x&&e.y+my===P.y))continue;const nd=Math.hypot(P.x-e.x-mx,P.y-e.y-my);if(nd>bd){bd=nd;best=[mx,my]}}
+        if(best&&bd>Math.hypot(dx,dy)-.01){e.x+=best[0];e.y+=best[1]}}
+      else if(Math.random()<.5){const [mx,my]=pick(DIRS);if(canStep(e.x,e.y,mx,my)&&!enemyAt(e.x+mx,e.y+my)&&!(e.x+mx===P.x&&e.y+my===P.y)){e.x+=mx;e.y+=my}}
+      continue}
+    if(d===1&&canStep(e.x,e.y,Math.sign(dx),Math.sign(dy))){stopRun();battle(e);return}
+    let opts=[];if(d<=6){const sx=Math.sign(dx),sy=Math.sign(dy);opts=[[sx,sy],[sx,0],[0,sy]].filter(o=>o[0]||o[1])}
+    else if(Math.random()<.4)opts=[pick(DIRS)];
+    for(const [mx,my] of opts){const x=e.x+mx,y=e.y+my;if(canStep(e.x,e.y,mx,my)&&!enemyAt(x,y)&&!(x===P.x&&y===P.y)){e.x=x;e.y=y;break}}}}
+
+/* ===== フリック（8方向） ===== */
+let flk=null,runT=null;
+function stopRun(){if(runT){clearTimeout(runT);clearInterval(runT);runT=null}}
+function startFlick(e){if(busy)return;flk={x:e.clientX,y:e.clientY,dir:null,id:e.pointerId}}
+function moveFlick(e){if(!flk||flk.dir||e.pointerId!==flk.id)return;const dx=e.clientX-flk.x,dy=e.clientY-flk.y;if(Math.hypot(dx,dy)<22)return;
+  const a=Math.atan2(dy,dx),sec=Math.round(a/(Math.PI/4));const map8={0:[1,0],1:[1,1],2:[0,1],3:[-1,1],4:[-1,0],'-4':[-1,0],'-3':[-1,-1],'-2':[0,-1],'-1':[1,-1]};
+  const d=flk.dir=map8[sec];
+  if(move(d[0],d[1])){runT=setTimeout(()=>{runT=setInterval(()=>{if(!flk||busy||!move(d[0],d[1]))stopRun()},130)},300)}}
+function endFlick(){flk=null;stopRun()}
+['bottom','top'].forEach(id=>{const el=document.getElementById(id);el.addEventListener('pointerdown',startFlick);el.addEventListener('pointermove',moveFlick);el.addEventListener('pointerup',endFlick);el.addEventListener('pointercancel',endFlick);el.addEventListener('pointerleave',endFlick)});
+document.querySelectorAll('.minibtns button').forEach(b=>b.addEventListener('pointerdown',e=>e.stopPropagation()));
+
+function speak(txt){try{const u=new SpeechSynthesisUtterance(txt.replace(/―/g,'.'));u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function pickQ(g){let pool=C.q.filter(q=>q[0]===g&&!recent.includes(q));if(!pool.length)pool=C.q.filter(q=>q[0]===g);const q=pool[R(0,pool.length-1)];recent.push(q);if(recent.length>10)recent.shift();return q}
+function show(h,cls){stopRun();flk=null;ov.className=cls||'';ov.innerHTML=h;ov.classList.add('show');ov.scrollTop=0;busy=true}
+function hide(){ov.className='';ov.innerHTML='';busy=false;if(S)hud()}
+function spriteCanvas(k,col,size){const c=document.createElement('canvas');c.width=120;c.height=120;c.style.width=(size||110)+'px';c.style.height=(size||110)+'px';
+  drawEnemy(c.getContext('2d'),k,0,0,120,0,col);return c}
+function flash(col){const d=document.createElement('div');d.className='flash';d.style.background=col;document.getElementById('app').appendChild(d);setTimeout(()=>d.remove(),400)}
+function bigword(h){const d=document.createElement('div');d.className='bigword';d.innerHTML=h;document.getElementById('app').appendChild(d);setTimeout(()=>d.remove(),1350)}
+function popAt(el,txt,col){const d=document.createElement('div');d.className='pop ol';d.style.color=col;d.textContent=txt;el.appendChild(d);setTimeout(()=>d.remove(),1000)}
+function slashAt(el,red){const d=document.createElement('div');d.className='slash'+(red?' red':'');d.innerHTML='<i style="--r:-35deg"></i><i style="--r:30deg"></i>';el.appendChild(d);setTimeout(()=>d.remove(),600)}
+
+
+/* ===== 持ち物 ===== */
+function bagUI(){const keys=Object.keys(ITEMS);
+  show(`<h1>持ち物</h1>${keys.map(k=>{const it=ITEMS[k],n=S.bag[k];const usable=['heal','onigiri','sand','torch','radar'].includes(k);
+    return `<div class="card" style="display:flex;align-items:center;gap:10px;margin-bottom:8px;${n?'':'opacity:.4'}"><canvas class="ic" data-k="${k}" width="80" height="80" style="width:40px;height:40px;flex:0 0 40px"></canvas><div style="flex:1"><b>${it.n}</b> ×${n}<br><small>${it.d}</small></div>${usable&&n?`<button class="btn main nb" data-use="${k}" style="width:auto;margin:0;padding:8px 14px;text-align:center">使う</button>`:usable?'':'<small>'+(k==='hint'?'戦闘中に使う':'自動で発動')+'</small>'}</div>`}).join('')}
+  <button class="btn sub" id="bc">とじる</button>`);
+  ov.querySelectorAll('canvas.ic').forEach(c=>{const x=c.getContext('2d');x.scale(2,2);drawItem(x,{k:c.dataset.k},0,0,40,0,true)});
+  ov.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>useItem(b.dataset.use));document.getElementById('bc').onclick=hide}
+function useItem(k){S.bag[k]--;let m='',c='';const f=S.fl[S.floor];
+  if(k==='heal'){S.hp=Math.min(S.maxhp,S.hp+3);m='HPが3回復した！';c='……にがい。でも元気出た。'}
+  else if(k==='onigiri'){S.hp=S.maxhp;m='HPが全回復した！';c='おいしい……。英語より、おにぎりが好き。'}
+  else if(k==='sand'){S.sandN+=3;m='次の3回の戦闘で、時間が止まる！';c='時よ止まれ。……ほんとに止まった。'}
+  else if(k==='torch'){for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(map[y][x]||(map[y+1]&&map[y+1][x]))seen[y][x]=true;m='フロア全体が明るくなった！ マップを見てみよう。';c='見える、見えるぞ……！ 迷子卒業かも。'}
+  else if(k==='radar'){f.radar=true;m='巻物レーダー起動！ この階の巻物がマップに表示された。';c='ピコーン。巻物、そこにいたのか。'}
+  hide();snd('get');const [x,y]=relPos(cv);burst(x,y,40,[ITEMS[k].col,'#fff'],6);say(`<b>${ITEMS[k].n}</b>を使った。${m}`);aoi(c);hud()}
+
+/* ===== バトル（上：問題　下：選択肢） ===== */
+let cur;
+function battle(e){busy=true;const g=e.boss?R(1,C.ns):e.g;const q=pickQ(g);const ch=shuffle(q[2].map((w,i)=>({w,ok:i===0})));const sand=S.sandN>0;cur={e,q,ch,herb:false,t0:Date.now(),sand};
+  const pips=e.boss?[...Array(e.max)].map((_,i)=>`<span class="pip ${i<e.hp?'':'off'}"></span>`).join(''):e.thief?'<span class="tag">巻物を持っている！</span>':'';
+  show(`<div class="bt">
+  <div class="bt-stage" id="stage">
+    <div class="bt-head ol"><span><b>${eName(e)}</b> があらわれた！</span><span>${pips}</span></div>
+    <div class="bt-say"><span id="bb">${e.thief?pick(TALK.thief):pick(TALK.battle)}</span></div>
+    <div class="bt-field"><div class="bt-hero" id="hero"><div class="bob">${HERO_SVG}</div></div><div class="bt-en" id="en"><div class="bob" id="enb"></div></div></div>
+    <div class="timer"><i id="tbar" ${sand?'style="background:linear-gradient(90deg,#9ad8ff,#e8c46a)"':''}></i></div>
+    <div class="bt-q win"><div class="q">${q[1].replace('___','<span class="blank">　</span>')}</div><div class="ja">${q[3]}</div></div>
+  </div>
+  <div class="bt-cmd" id="cmd">${ch.map((c,i)=>`<button class="btn choice" data-i="${i}">${c.w}</button>`).join('')}
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><small>${sand?'⏳ 時の砂：時間が止まっている（のこり'+S.sandN+'回）':S.bag.amulet?'お守り発動中':''}</small><button class="btn sub herb" id="herbB" ${S.bag.hint<1?'disabled':''}>ヒントの草（${S.bag.hint}）</button></div></div></div>`,'battle');
+  const [k,col]=eKind(e);const eb=document.getElementById('enb');
+  if(e.boss&&C.boss.hero){eb.innerHTML=`<div style="filter:grayscale(1) brightness(.6)">${HERO_SVG.replace('width="64" height="138"','width="80" height="172"')}</div>`}else eb.appendChild(spriteCanvas(k,col,e.boss?150:120));
+  if(!sand)requestAnimationFrame(()=>requestAnimationFrame(()=>{const tb=document.getElementById('tbar');if(tb)tb.style.transform='scaleX(0)'}));
+  ov.querySelectorAll('.choice').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+  document.getElementById('herbB').onclick=()=>{if(S.bag.hint<1||cur.herb)return;S.bag.hint--;cur.herb=true;const wrong=cur.ch.map((c,i)=>i).filter(i=>!cur.ch[i].ok);
+    ov.querySelector(`.choice[data-i="${wrong[R(0,wrong.length-1)]}"]`).style.display='none';document.getElementById('herbB').disabled=true;document.getElementById('bb').textContent=pick(TALK.herb);hud()};
+}
+/* ===== 攻撃アクション（7種類） ===== */
+/* 攻撃わざ（10種類） */
+const ATK=[{n:'アオイ・スラッシュ',f:'slash',t:230},{n:'ことだまビーム',f:'beam',t:380},{n:'イナズマ文法',f:'thunder',t:160},{n:'ファイア・スペル',f:'fire',t:260},{n:'回転ニコッ斬り',f:'spin',t:460},{n:'メテオ・ボキャブラ',f:'meteor',t:520},{n:'リュック・アタック',f:'bag',t:420},{n:'メガネ手裏剣',f:'megane',t:420},{n:'マスクアタック',f:'mask',t:400},{n:'刈り上げソニック',f:'sonic',t:440}];
+function atkName(n,col){const d=document.createElement('div');d.className='atkname ol';d.style.color=col||'#fff';d.textContent=n;document.getElementById('app').appendChild(d);setTimeout(()=>d.remove(),1000)}
+function proj(html,cls,from,to,dur){const d=document.createElement('div');d.className='proj '+(cls||'');d.innerHTML=html;d.style.left=from[0]+'px';d.style.top=from[1]+'px';d.style.transitionDuration=dur+'ms';document.getElementById('app').appendChild(d);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.left=to[0]+'px';d.style.top=to[1]+'px';d.classList.add('go')}));setTimeout(()=>d.remove(),dur+80)}
+function bolt(x,y){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','bolt');s.setAttribute('width','90');s.setAttribute('height',y+20);s.style.left=(x-45)+'px';s.style.top='0px';
+  let pts='45,0';let yy=0;while(yy<y){yy+=R(18,30);pts+=` ${45+R(-22,22)},${Math.min(yy,y)}`}s.innerHTML=`<polyline points="${pts}" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="bevel"/><polyline points="${pts}" fill="none" stroke="#ffe14d" stroke-width="3"/>`;
+  document.getElementById('app').appendChild(s);setTimeout(()=>s.remove(),500)}
+function attackFX(a,hero,en,word,crit){const [ex,ey]=relPos(en),[hx,hy]=relPos(hero);
+  atkName((crit?'会心！ ':'')+a.n+'！',crit?'#ffe14d':'#fff');
+  if(a.f==='slash'){hero.classList.add('dash');setTimeout(()=>slashAt(en),200)}
+  else if(a.f==='beam'){proj(word,'beam',[hx,hy-20],[ex,ey],330)}
+  else if(a.f==='thunder'){setTimeout(()=>{bolt(ex,ey);flash('rgba(255,240,120,.7)')},60)}
+  else if(a.f==='fire'){for(let i=0;i<5;i++)setTimeout(()=>burst(ex+R(-30,30),ey+30,10,['#ff3b1f','#ff8a1f','#ffd23f'],4),i*40)}
+  else if(a.f==='spin'){hero.classList.add('spin');[300,380,460].forEach(t=>setTimeout(()=>slashAt(en),t))}
+  else if(a.f==='meteor'){for(let i=0;i<12;i++)PT.push({x:ex-150+Math.random()*60,y:-30-i*14,vx:5.2,vy:9,life:46,c:pick(['#ffe14d','#ff9b2a','#fff']),s:7+Math.random()*4,star:true,rot:0})}
+  else if(a.f==='bag'){proj('<i class="bagi"></i>','bagp',[hx,hy-10],[ex,ey],380)}
+  else if(a.f==='megane'){proj('<svg width="58" height="26" viewBox="0 0 58 26"><rect x="2" y="3" width="22" height="16" rx="3" fill="rgba(200,240,255,.5)" stroke="#111" stroke-width="3"/><rect x="34" y="3" width="22" height="16" rx="3" fill="rgba(200,240,255,.5)" stroke="#111" stroke-width="3"/><line x1="24" y1="10" x2="34" y2="10" stroke="#111" stroke-width="3"/></svg>','shuri',[hx,hy-40],[ex,ey],400);setTimeout(()=>slashAt(en),380)}
+  else if(a.f==='mask'){proj('<i class="maski"></i>','maskp',[hx,hy-30],[ex,ey-10],370);setTimeout(()=>popAt(en,'ペチッ！','#fff'),390)}
+  else if(a.f==='sonic'){[0,90,180].forEach(d=>setTimeout(()=>proj('<i class="soni"></i>','sonicp',[hx+10,hy-45],[ex,ey],330),d))}
+}
+function answer(i){const {e,q,ch}=cur;const ok=ch[i].ok;const full=q[1].replace('___',q[2][0]);const sec=(Date.now()-cur.t0)/1000;
+  ov.querySelectorAll('.choice').forEach(b=>b.disabled=true);
+  const tb=document.getElementById('tbar');if(tb){const r=getComputedStyle(tb).transform;tb.style.transition='none';tb.style.transform=r}
+  const bl=ov.querySelector('.blank');bl.innerHTML=q[2][0];bl.style.color=ok?'#7cff6b':'#ffb36b';
+  const hero=document.getElementById('hero'),en=document.getElementById('en'),app=document.getElementById('app');
+  let h='',com,afterOK=null;
+  if(ok){S.combo++;const crit=sec<4||cur.sand;if(cur.sand)S.sandN--;const self=!e.boss&&!e.thief&&!S.scrolls[e.g];const gain=(self?20:10)+(crit?5:0)+(S.combo>=3?5:0);S.exp+=gain;S.light=Math.min(4,S.light+.15);e.hp--;
+    const kill=e.hp<=0;const a=crit&&Math.random()<.5?ATK[4]:pick(ATK);
+    attackFX(a,hero,en,q[2][0],crit);
+    setTimeout(()=>{flash(crit?'rgba(255,240,150,.9)':'rgba(255,255,255,.8)');snd(crit?'crit':kill?'kill':'ok');
+      const [ex,ey]=relPos(en);burst(ex,ey,kill?120:60,a.f==='fire'?['#ff3b1f','#ff8a1f','#ffd23f','#fff']:a.f==='thunder'?['#ffe14d','#fff','#9ad8ff']:RAINBOW,kill?11:8);if(crit)setTimeout(()=>burst(ex,ey-30,60,['#ffe14d','#fff'],10),150);
+      en.classList.add(kill?'blow':'hit');if(a.f==='fire')en.style.filter='sepia(1) saturate(4) hue-rotate(-30deg)';popAt(en,kill?(e.thief?'巻物ゲット！':'撃破！'):'HIT!',crit?'#ffe14d':'#fff');
+      app.classList.add('shake');setTimeout(()=>app.classList.remove('shake'),420)},a.t);
+    const W1=crit?'会心の一撃！':S.combo>=5?'LEGEND!!':S.combo>=3?'AMAZING!':pick(['GREAT!','NICE!','EXCELLENT!','PERFECT!']);
+    setTimeout(()=>bigword(`${W1}<small>${S.combo>=2?S.combo+' COMBO！　':''}+${gain} EXP</small>`),a.t+60);
+    com=crit?pick(TALK.crit):S.combo>=3?pick(TALK.combo):kill?pick(TALK.kill.concat(TALK.ok)):pick(TALK.ok);
+    h=`<div class="good">${crit?'会心の一撃！ ':''}正解！</div>${self?'<div style="text-align:center"><span class="tag">独学ボーナス</span></div>':''}`;
+    const nl=1+Math.floor(S.exp/80);if(nl>S.lv){S.lv=nl;S.maxhp=Math.min(15,S.maxhp+1);S.hp++;h+='<div style="text-align:center"><span class="tag">レベルアップ！ 最大HP+1</span></div>';com=pick(TALK.lvup)}}
+  else{S.combo=0;
+    if(e.thief){setTimeout(()=>{en.classList.add('flee');snd('flee');popAt(en,'にげた！','#ffa64d')},100);com=pick(TALK.escape);
+      h=`<div class="bad">まちがい…… 巻物ドロボウが逃げた！</div>`}
+    else{const guard=S.bag.amulet>0;if(guard)S.bag.amulet--;else S.hp--;
+      const wrongW=ch[i].w;const throwIt=Math.random()<.5;const [ex,ey]=relPos(en),[hx,hy]=relPos(hero);
+      if(throwIt){proj(wrongW,'beam red',[ex,ey],[hx,hy],320);atkName(eName(e)+'の まちがい返し！','#ff8a7a')}else{en.classList.add('lunge');atkName(eName(e)+'の 体当たり！','#ff8a7a')}
+      setTimeout(()=>{slashAt(hero,true);flash(guard?'rgba(255,240,150,.6)':'rgba(255,40,40,.6)');snd('ng');hero.classList.add('shake');popAt(hero,guard?'お守りが守った！':'-1',guard?'#ffe14d':'#ff5a5a');app.classList.add('shake');setTimeout(()=>app.classList.remove('shake'),420)},throwIt?330:200);
+      ov.querySelector('.eyes').setAttribute('d','M167 98 L179 102 M201 102 L213 98');
+      com=guard?'お守りが身代わりに……！ ありがとう、お守り。':S.hp<=2?pick(TALK.low):pick(TALK.ng);h=`<div class="bad">まちがい……${guard?' でもお守りが守ってくれた！':' ダメージ！'}</div>`;e.stun=3}}
+  document.getElementById('bb').textContent=com;
+  h+=`<div class="win" style="padding:8px 10px;margin:6px 0"><div class="ans">${full}</div><div class="ex">${q[3]}<br>${q[4]}</div></div>
+  <div style="display:flex;gap:8px"><button class="btn sub" id="spk" style="flex:1">▶ 英語を聞く</button><button class="btn main" id="nx" style="flex:1.4">つぎへ</button></div>`;
+  setTimeout(()=>{document.getElementById('cmd').innerHTML=h;wire()},ok?650:450);
+  setTimeout(()=>speak(full),ok?700:300);
+  const wire=()=>{document.getElementById('spk').onclick=()=>speak(full);
+  document.getElementById('nx').onclick=()=>{
+    if(S.hp<=0){down();return}
+    if(ok&&e.hp<=0){EN.splice(EN.indexOf(e),1);hide();
+      const [cx0,cy0]=relPos(cv);burst(cx0+(e.x-P.x)*T,cy0+(e.y-P.y)*T,50,RAINBOW,7);
+      if(e.thief){openScroll(S.ch,e.sid,true);return}
+      if(e.boss){say(`${C.boss.name}をたおした！ ${nGot()>=4?'<b>扉</b>が光っている！':'あとは巻物を集めて<b>扉</b>へ！'}`)}else say(`${eName(e)}をたおした！`);aoi(com)}
+    else if(ok){battle(e)}
+    else if(e.thief){EN.splice(EN.indexOf(e),1);hide();thiefEscape(e)}
+    else{hide();say(`${eName(e)}は混乱している（3ターン）。`);aoi(com)}
+    hud()}};
+  hud();
+}
+function thiefEscape(e){
+  const ahead=[...Array(C.floors).keys()].map(i=>i+1).filter(n=>n>S.floor);
+  if(!ahead.length){const p=farTile(10);if(p)EN.push({...p,thief:true,sid:e.sid,g:e.g,hp:1,stun:0});say('巻物ドロボウはフロアのどこかへ逃げた！ マップのオレンジの点をさがそう。');aoi(pick(TALK.escape));hud();return}
+  const to=pick(ahead);S.cpos[e.sid]=to;
+  say(`巻物ドロボウは巻物を持って <b>${depthLabel(to)}</b> へ逃げた！ 先の階で待ちかまえよう。`);
+  aoi(pick(TALK.escape));hud()}
+function scrollHTML(c,g){const sc=CH[c].sc[g];return `<div class="scroll"><h2>${NUM[g-1]} ${sc.t}</h2><div style="font-weight:700;margin-bottom:6px">${sc.s}</div>${sc.b}</div>`}
+function openScroll(c,g,isNew){const sc=CH[c].sc[g];
+  show((isNew?`<div class="bubble">${pick(TALK.scroll)}</div>`:'')+scrollHTML(c,g)+(isNew?`<div class="card" style="margin-top:12px"><div style="text-align:center;color:#ccc">たしかめ問題</div><div class="q">${sc.c[0].replace('___','<span class="blank">　</span>')}</div><div class="ja">ヒント：${sc.c[1]}</div>
+  <div style="display:flex;gap:10px">${shuffle(sc.c[2].map((w,i)=>({w,i}))).map(o=>`<button class="btn choice ck nb" data-i="${o.i}" style="text-align:center;padding-left:12px">${o.w}</button>`).join('')}</div><div id="ckr"></div></div>`:'<button class="btn main" id="cl">とじる</button>'));
+  if(!isNew){document.getElementById('cl').onclick=book;return}
+  ov.querySelectorAll('.ck').forEach(b=>b.onclick=()=>{const ok=+b.dataset.i===0;const full=sc.c[0].replace('___',sc.c[2][0]);
+    ov.querySelectorAll('.ck').forEach(x=>x.disabled=true);speak(full);if(ok){snd('ok');const [x,y]=relPos(b);burst(x,y,60,RAINBOW,8)}else snd('ng');
+    S.scrolls[g]=1;const key=c+'-'+g;if(!SV.book.includes(key))SV.book.push(key);persist();
+    document.getElementById('ckr').innerHTML=`<div class="${ok?'good':'bad'}">${ok?'正解！':'おしい！'}</div><div class="ex" style="text-align:center"><span class="ans">${full}</span></div>
+    <div style="text-align:center;margin-top:8px"><span class="tag">巻物 ${nGot()}/4</span></div><button class="btn main" id="cl">冒険にもどる</button>`;
+    document.getElementById('cl').onclick=()=>{hide();say(`<b>${sc.t}</b>を手に入れた！ 巻物 <b>${nGot()}/4</b>。${!scrollsHere()&&!ST.door?'<b>階段の結界が消えた！</b>':!ST.door?`この階の巻物 あと${leftCount()}本。`:''}`);aoi(nGot()>=4?'巻物が4つそろった！ 扉が呼んでる気がする。':'巻物、読んだ。……ちょっとだけ、わかった気がする。')};
+    document.getElementById('cl').scrollIntoView({behavior:'smooth',block:'end'})});
+}
+function book(){
+  const groups=CH.map((ch,c)=>({ch,c,gs:[1,2,3,4].filter(g=>SV.book.includes(c+'-'+g)||(S&&S.ch===c&&S.scrolls[g]))})).filter(o=>o.gs.length);
+  show(`<h1>巻物の書</h1><p style="text-align:center"><small>これまでに手に入れた巻物を読み返せる</small></p>
+  ${groups.length?groups.map(o=>`<h2>${o.ch.name}</h2>${o.gs.map(g=>`<button class="btn" data-c="${o.c}" data-g="${g}">${NUM[g-1]} ${o.ch.sc[g].t}　<small>${o.ch.sc[g].s}</small></button>`).join('')}`).join(''):'<div class="card" style="text-align:center">まだ巻物を持っていない。<br>ダンジョンで探そう！</div>'}
+  <button class="btn main" id="bk">とじる</button>`);
+  ov.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>openScroll(+b.dataset.c,+b.dataset.g,false));document.getElementById('bk').onclick=()=>{if(S)hide();else title()};}
+function stairs(){
+  if(ST.door){const pf=S.downs===0;
+    let lines=C.end.slice();
+    if(C.final){const pass=CH.every((ch,i)=>ch.part!==3||(i===S.ch?pf:SV.cl[i]===2));S.pass=pass;lines=C.end.concat(pass?C.pass:C.fail)}
+    story(lines,result);return}
+  show(`<h1>${C.part===3?'次のエリアへ':C.depth?'上への道':'下り階段'}</h1><div class="card" style="text-align:center">この階の巻物はぜんぶ集めた！<br>次の階へ進みますか？<br><small>（クリアした階にはもどれない）</small></div>
+  <div class="bubble">ニコッ。次へ行こう。</div>
+  <button class="btn main" id="dn">進む</button><button class="btn sub" id="st">まだこの階にいる</button>`);
+  document.getElementById('dn').onclick=()=>{const n=S.floor+1;hide();enterFloor(n,'down');if(!S.visited[n]&&C.fl[n]){S.visited[n]=1;story(C.fl[n],floorMsg)}else{S.visited[n]=1;floorMsg()}};
+  document.getElementById('st').onclick=()=>{hide();say('この階をもう少し歩いてみよう。')};
+}
+function upAsk(){
+  show(`<h1>上り階段</h1><div class="card" style="text-align:center">${depthLabel(S.floor-1)} へもどりますか？<br><small>フロアの様子はそのまま残っている。</small></div>
+  <div class="bubble">${pick(['もどるのも勇気。……たぶん。','忘れ物？ 巻物ドロボウ？ どっちにしても行ってみよう。'])}</div>
+  <button class="btn main" id="up">もどる</button><button class="btn sub" id="st">やめる</button>`);
+  document.getElementById('up').onclick=()=>{hide();enterFloor(S.floor-1,'up');floorMsg()};
+  document.getElementById('st').onclick=()=>{hide()};
+}
+function down(){S.downs++;show(`<h1>アオイは倒れた…</h1><div style="display:flex;justify-content:center">${HERO_SVG}</div>
+  <div class="bubble">英語に負けた……。でも、英語の点数で負けるのには慣れてる。ニコッ。</div>
+  <div class="card" style="text-align:center">だいじょうぶ！ <b>集めた巻物と持ち物はなくならない</b>。<br>この階の入り口から再開しよう。</div><button class="btn main" id="rt">再開する</button>`);
+  document.getElementById('rt').onclick=()=>{S.hp=S.maxhp;S.combo=0;hide();const f=S.fl[S.floor];const pos=f.UP||f.start;P={x:pos.x,y:pos.y};EN.forEach(e=>{if(!e.boss&&Math.hypot(e.x-P.x,e.y-P.y)<4)e.stun=4});look();hud();floorMsg()}}
+function result(){const pf=S.downs===0;
+  SV.cl[S.ch]=Math.max(SV.cl[S.ch]||0,pf?2:1);persist();
+  const last=S.ch===CH.length-1;
+  show(`<h1>${pf?'ノーダウンクリア！':'ステージクリア！'}</h1><div style="display:flex;justify-content:center" class="bob">${HERO_SVG}</div>
+  <div class="bubble">${pf?'一度も倒れなかった……！ ぼく、もしかして英語の才能ある？ ……ないか。ニコッ。':'クリアはした。倒れたけど、立ち上がった。それが大事。'}</div>
+  <div class="card" style="text-align:center"><div style="font-size:18px">${C.name}　${pf?'★':'☆'}</div>
+  <div class="sc" style="margin:10px 0">${[1,2,3,4].map(i=>`<span class="on">${NUM[i-1]}</span>`).join('')}</div>
+  <small>Lv${S.lv}　EXP ${S.exp}　倒れた回数 ${S.downs}</small></div>
+  ${last?(S.pass?'<div class="card" style="text-align:center"><b>進級エンド</b><br>中学英文法をすべて通り抜けた！</div>':'<div class="card" style="text-align:center"><b>留年エンド</b><br>第3部のステージを全部★（ノーダウン）にすると<br>進級エンドが見られる！</div>'):
+  (CH[S.ch+1].part!==C.part?`<div class="card" style="text-align:center"><b>${PART[C.part]}　完</b></div><button class="btn main" id="nxc">${PART[CH[S.ch+1].part]}へ進む</button>`:`<button class="btn main" id="nxc">次のステージへ　<small>${CH[S.ch+1].name}</small></button>`)}
+  <button class="btn sub" id="ag">このステージにもう一度挑戦</button><button class="btn sub" id="tt">タイトルへ</button>`);
+  if(pf)setTimeout(()=>{burst(190,200,150,RAINBOW,12);snd('kill')},200);
+  if(!last)document.getElementById('nxc').onclick=()=>{hide();startCh(S.ch+1,true)};
+  document.getElementById('ag').onclick=()=>{hide();startCh(S.ch,false)};document.getElementById('tt').onclick=title}
+
+function story(lines,done){let i=0;
+  show(`<div style="margin:auto 0"><div id="pic" style="display:flex;justify-content:center;align-items:flex-end;height:180px"></div>
+  <div class="card" style="min-height:130px"><div id="who" style="color:#ffe14d;font-weight:700;margin-bottom:4px"></div><div id="txt" style="font-size:17px;line-height:1.8"></div></div>
+  <button class="btn main" id="sn">つぎへ</button><button class="btn sub" id="sk">スキップ</button></div>`);
+  const pic=document.getElementById('pic');
+  const step=()=>{if(i>=lines.length){hide();if(done)done();return}const [w,t,p]=lines[i++];
+    document.getElementById('who').textContent=w;document.getElementById('txt').innerHTML=t;pic.innerHTML='';
+    if(p==='hero')pic.innerHTML=`<div class="bob">${HERO_SVG.replace('width="64" height="138"','width="78" height="168"')}</div>`;
+    else if(p==='phone')pic.innerHTML='<div style="width:96px;height:170px;border-radius:16px;background:#222;border:3px solid #ddd;display:flex;align-items:center;justify-content:center"><div style="background:#2f6fd6;color:#fff;border-radius:8px;padding:8px;font-size:13px;font-weight:700;text-align:center">MAP<br>English</div></div>';
+    else if((p==='boss'||p==='shadow')&&C.boss.hero){pic.innerHTML=`<div class="bob" style="filter:grayscale(1) brightness(${p==='shadow'?0:.6})">${HERO_SVG.replace('width="64" height="138"','width="78" height="168"')}</div>`}
+    else if(p==='boss'||p==='shadow'){const c=spriteCanvas(5,C.boss.col,150);c.className='bob';if(p==='shadow')c.style.filter='brightness(0) drop-shadow(0 0 6px '+C.boss.col+')';pic.appendChild(c)}
+    else if(p&&p[0]==='e'){const g=+p[1];const c=spriteCanvas(C.kinds[g-1],C.cols[g-1]);c.className='bob';pic.appendChild(c)}};
+  document.getElementById('sn').onclick=step;document.getElementById('sk').onclick=()=>{i=lines.length;step()};step()}
+
+function help(){show(`<h1>あそびかた</h1><div class="card" style="line-height:1.8">
+  ・画面を<b>8方向にフリック</b>して移動（ななめもOK）。指をはなさなければ走り続ける<br>・上はダンジョン、下はフロア全体のマップ。部屋は明るく、通路は暗い<br>・敵にぶつかると<b>英語バトル</b>。すばやく正解すると<b>会心の一撃</b>。攻撃わざは10種類！<br>・各ステージの<b>巻物①〜④</b>を全部集めると、最後の<b>扉</b>が開く<br>・その階の巻物を全部取るまで、<b>下り階段</b>には結界がある<br>・クリアした階にはもどれない<br>・<b>巻物ドロボウ</b>はマップにオレンジで点滅（レーダー）。つかまえて正解すれば巻物ゲット、まちがえると<b>先の階へ逃げる</b>（最後の階ではフロア内を逃げ回る）<br>・アイテム：ヒントの草／回復の草／おにぎり／時の砂／身代わりのお守り／たいまつ／巻物レーダー<br>・一度も倒れずにクリアすると<b>★</b></div><button class="btn main" id="hc">とじる</button>`);
+  document.getElementById('hc').onclick=()=>{if(S)hide();else title()}}
+function chSelect(){const un=Math.min(CH.length-1,Object.keys(SV.cl).length?Math.max(...Object.keys(SV.cl).map(Number))+1:0);
+  show(`<h1>ステージをえらぶ</h1>${CH.map((ch,c)=>(c===0||CH[c-1].part!==ch.part?`<h2>${PART[ch.part]}</h2>`:'')+(c<=un?`<button class="btn ${c===un&&!SV.cl[c]?'main':''}" data-c="${c}">${c+1}. ${ch.name}　${SV.cl[c]===2?'★':SV.cl[c]?'☆':''}</button>`:`<button class="btn sub" disabled>${c+1}. ？？？</button>`)).join('')}
+  <p style="text-align:center"><small>★ノーダウンクリア　☆クリア</small></p><button class="btn sub" id="bk">もどる</button>`);
+  ov.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{hide();startCh(+b.dataset.c,true)});document.getElementById('bk').onclick=title}
+function title(){S=null;const cont=Object.keys(SV.cl).length>0;
+  show(`<div style="margin:auto 0;text-align:center"><div style="color:#ccc;font-family:'Kaisei Decol',serif;font-size:14px">英語ぎらいの不思議なダンジョン</div><h1 style="font-size:34px;line-height:1.3">アオイと<br>巻物のダンジョン</h1><div class="dot" style="color:#ccc">全3部・${CH.length}ステージ</div>
+  <div style="display:flex;justify-content:center;margin:14px 0" class="bob">${HERO_SVG}</div>
+  <div class="bubble" style="text-align:left">英語は、きらい。でも迷子は、得意。ニコッ。</div>
+  <button class="btn main" id="go">はじめから</button>${cont?'<button class="btn" id="cs">つづきから（ステージをえらぶ）</button>':''}<button class="btn sub" id="bkb">巻物の書</button><button class="btn sub" id="hw">あそびかた</button></div>`);
+  document.getElementById('go').onclick=()=>{hide();startCh(0,true)};if(cont)document.getElementById('cs').onclick=chSelect;
+  document.getElementById('hw').onclick=help;document.getElementById('bkb').onclick=book}
+
+document.getElementById('waitBtn').onclick=()=>{if(!busy){move(0,0);aoi(pick(['足ぶみ。……これも運動。','ちょっと休憩。英語のことは考えない。','その場で待機。決して、迷ってるわけじゃない。']))}};
+document.getElementById('bookBtn').onclick=()=>{if(!busy)book()};document.getElementById('bagBtn').onclick=()=>{if(!busy)bagUI()};document.getElementById('helpBtn').onclick=()=>{if(!busy)help()};
+addEventListener('keydown',e=>{const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],' ':[0,0],Home:[-1,-1],PageUp:[1,-1],End:[-1,1],PageDown:[1,1]}[e.key];if(m){e.preventDefault();move(...m)}});
+resize();requestAnimationFrame(draw);title();
+
+</script>
+</body>
+</html>
